@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f5ee">
+<title>Closette — soft pattern edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@400;500;600;700&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+:root{--ink:#293a39;--muted:#78817b;--paper:#f8f5ee;--white:#fffefa;--mint:#c9e8d9;--teal:#6caeaa;--blue:#c9e1f4;--pink:#f3cbd9;--lilac:#ddd2f1;--butter:#f5e6a9;--line:#e8e3d9;--shadow:0 12px 35px #53645a12}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1440px;margin:auto;padding:24px 34px 50px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:42px;height:42px;border-radius:15px;background:var(--mint);display:grid;place-items:center;font-size:22px;transform:rotate(-7deg)}
+.logo{font:700 31px 'Playfair Display',serif;letter-spacing:-1.4px}.logo span{color:#6caeaa}.tagline{font:10px 'DM Mono',monospace;letter-spacing:1.6px;color:var(--muted);margin-top:1px}
+.top-right{display:flex;align-items:center;gap:10px}.date-chip{font:11px 'DM Mono',monospace;color:var(--muted);background:#fffefa;padding:11px 15px;border:1px solid var(--line);border-radius:99px}
+.avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:var(--pink);font-size:18px}
+.layout{display:grid;grid-template-columns:218px 1fr;gap:26px}
+.sidebar{background:#f0eee6;border:1px solid #e9e4d9;border-radius:25px;padding:18px 13px;height:max-content;position:sticky;top:18px}
+.side-label{font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:#92988f;padding:8px 12px 12px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;color:#68736d;font-size:13px;font-weight:600;margin:3px 0;transition:.2s}
+.nav:hover{background:#fffefa}.nav.active{background:var(--white);color:var(--ink);box-shadow:0 4px 14px #66736a10}
+.nav-icon{font-size:17px;width:22px;text-align:center}.side-note{margin:28px 5px 3px;padding:15px;border-radius:17px;background:var(--lilac);font:italic 13px 'Playfair Display',serif;line-height:1.5;position:relative}
+.side-note:after{content:'✳';position:absolute;right:12px;top:9px;color:#8d79b4;font-size:17px}
+main{min-width:0}.page{display:none}.page.active{display:block;animation:fade .28s ease}@keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.8px;text-transform:uppercase;color:#82928a}
+h1{font:600 clamp(29px,4vw,43px) 'Playfair Display',serif;letter-spacing:-1px;margin:7px 0 8px;line-height:1.1}
+h1 em{color:#6caeaa} .sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.hero{display:grid;grid-template-columns:1.5fr .9fr;gap:17px;margin-bottom:18px}
+.hero-main{background:var(--mint);border-radius:25px;padding:26px 28px;min-height:200px;position:relative;overflow:hidden}
+.hero-main:after{content:'✳';position:absolute;right:26px;top:10px;font-size:100px;color:#ffffff80;transform:rotate(15deg)}
+.hero-main h2{font:600 30px 'Playfair Display',serif;max-width:340px;line-height:1.12;margin:13px 0 9px;position:relative;z-index:1}
+.hero-main p{font-size:12px;color:#526e67;max-width:310px;line-height:1.6;position:relative;z-index:1}
+.hero-stamp{font:10px 'DM Mono',monospace;letter-spacing:1.5px;color:#527e72}
+.hero-art{position:absolute;right:55px;bottom:-15px;font-size:80px;transform:rotate(10deg);filter:drop-shadow(0 8px 5px #557b5b20)}
+.hero-side{background:var(--pink);border-radius:25px;padding:23px;position:relative;overflow:hidden}
+.hero-side .tiny{font:10px 'DM Mono',monospace;letter-spacing:1.3px;color:#986c7d}
+.hero-side strong{display:block;font:600 25px 'Playfair Display',serif;margin:13px 0 7px;max-width:180px;line-height:1.15}
+.hero-side p{font-size:12px;color:#896b77;line-height:1.5;max-width:180px}
+.hero-side .flower{position:absolute;right:14px;bottom:6px;font-size:64px;color:#fff8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 25px}
+.stat{padding:16px 17px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:var(--shadow)}
+.stat .s-icon{font-size:17px}.stat b{display:block;font:600 25px 'Playfair Display',serif;margin:5px 0 1px}.stat small{font:10px 'DM Mono',monospace;letter-spacing:.7px;color:var(--muted);text-transform:uppercase}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 13px}
+.section-head h3{font:600 21px 'Playfair Display',serif;margin:0}.text-link{border:0;background:none;color:#5b9994;font-size:11px;font-weight:700}
+.btn{border:0;border-radius:99px;padding:11px 17px;font-size:12px;font-weight:700;background:var(--ink);color:white;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 15px #293a3925}.btn.soft{background:var(--mint);color:#355b52}.btn.pink{background:var(--pink);color:#754f60}.btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.outfit-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.look-card{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:13px;min-width:0}
+.look-visual{height:115px;border-radius:13px;display:grid;place-items:center;font-size:43px;letter-spacing:4px;position:relative;overflow:hidden}
+.look-visual:after{content:'✦';position:absolute;right:12px;top:8px;font-size:16px;color:#fff}
+.look-card h4{font:600 15px 'Playfair Display',serif;margin:10px 0 3px}.look-card p{font-size:10px;color:var(--muted);margin:0}
+.grid-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px}
+.clothing-card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:10px;position:relative;min-width:0}
+.clothing-photo{height:142px;border-radius:12px;display:grid;place-items:center;font-size:54px;overflow:hidden;background:var(--blue)}
+.clothing-photo img{width:100%;height:100%;object-fit:cover}.clothing-card h4{font:600 14px 'Playfair Display',serif;margin:10px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clothing-card small{font:10px 'DM Mono',monospace;color:var(--muted);text-transform:uppercase}
+.card-actions{display:flex;justify-content:space-between;align-items:center;margin:9px 2px 1px}
+.mini-btn{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 9px;font-size:10px;color:#61716a}
+.mini-btn.selected{background:var(--mint);border-color:var(--mint);color:#315b50}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+.field{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:11px 13px;color:var(--ink);font-size:12px;outline:none;min-width:0}
+.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px #6caeaa20}
+.search{flex:1;min-width:180px}
+.empty{border:1px dashed #d9d5c9;border-radius:18px;padding:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;background:#fffefa80}
+.empty span{display:block;font-size:30px;margin-bottom:7px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h3{font:600 19px 'Playfair Display',serif;margin:0 0 13px}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}.form-row .field{flex:1;width:100%}
+.preview-box{background:var(--blue);border-radius:17px;min-height:175px;display:grid;place-items:center;padding:18px;text-align:center}
+.preview-emojis{font-size:35px;letter-spacing:4px;min-height:48px}
+.preview-box p{font-size:11px;color:#607a8c;margin:8px 0}
+.picked-list{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.picked{font-size:10px;background:var(--butter);padding:7px 10px;border-radius:99px}
+.plan-list{display:grid;gap:10px}.plan-row{display:flex;align-items:center;gap:13px;background:var(--white);border:1px solid var(--line);padding:13px;border-radius:15px}
+.plan-date{background:var(--lilac);border-radius:12px;padding:8px 10px;text-align:center;min-width:53px}
+.plan-date b{display:block;font:600 19px 'Playfair Display',serif}.plan-date small{font:9px 'DM Mono',monospace}
+.plan-info{flex:1;min-width:0}.plan-info b{font:600 14px 'Playfair Display',serif}.plan-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.bar-wrap{height:9px;background:#eeece4;border-radius:99px;overflow:hidden;flex:1}.bar{height:100%;background:var(--teal);border-radius:99px}
+.bar-line{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:11px}.bar-line span:first-child{width:90px;color:var(--muted)}
+.modal-back{position:fixed;inset:0;background:#24333070;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal-back.show{display:flex}.modal{background:var(--paper);border-radius:23px;padding:23px;width:min(440px,100%);box-shadow:0 25px 80px #0003}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h3{font:600 23px 'Playfair Display',serif;margin:0}
+.close{border:0;background:transparent;font-size:22px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:white;border-radius:99px;padding:11px 17px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-nav{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:3px;padding:8px}.side-label,.side-note{display:none}.nav{white-space:nowrap;margin:0;padding:10px}.hero{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.shell{padding:16px 14px 85px}.topbar{margin-bottom:20px}.date-chip{display:none}.layout{gap:15px}.sidebar{border-radius:17px}.nav{font-size:11px;padding:9px}.nav-icon{font-size:15px;width:auto}.hero{grid-template-columns:1fr}.hero-main{min-height:190px}.hero-side{min-height:155px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.outfit-strip{grid-template-columns:1fr 1fr}.outfit-strip .look-card:last-child{display:none}.two-col{grid-template-columns:1fr}.grid-items{grid-template-columns:repeat(2,minmax(0,1fr))}.clothing-photo{height:125px}.section-head{margin-top:20px}}
+
+/* FAIRYTALE CHIC / DREAMY ART DIRECTION */
+:root{
+ --ink:#34344b;--muted:#89849a;--paper:#f7f4fb;--white:#fffdfd;
+ --mint:#dceee8;--teal:#8bbdb7;--blue:#dce8f8;--pink:#f2dce8;
+ --lilac:#e8e0f5;--butter:#f6edc9;--line:#e9e2ef;
+ --shadow:0 10px 30px #6155790b;
+}
+body{background-color:var(--paper);background-image:radial-gradient(#cfc4e1 0.65px,transparent .65px);background-size:20px 20px;color:var(--ink);font-family:'DM Sans',sans-serif}
+.shell{max-width:1500px;padding:30px clamp(18px,4vw,58px) 60px}
+.topbar{padding:5px 0 22px;border-bottom:1px solid #e8e0ed;margin-bottom:30px}
+.brand{gap:13px}.brandmark{width:44px;height:44px;border-radius:50%;background:#e9e1f6;border:1px solid #d8cce9;transform:none;color:#8271a0;position:relative}
+.brandmark:after{content:'✧';position:absolute;font-size:10px;right:-4px;top:-4px;color:#b28eae}
+.logo{font:400 39px 'Italiana','Cormorant Garamond',serif;letter-spacing:.2px;color:#4a4561}
+.logo span{color:#ad8db0}.tagline{font:9px 'DM Sans',sans-serif;letter-spacing:2.1px;color:#9a91a8;text-transform:uppercase}
+.date-chip{background:#fffdfd;border:1px solid #e8e0ed;border-radius:3px;font:10px 'DM Sans',sans-serif;letter-spacing:1px}
+.avatar{background:#f1dce8;border:1px solid #e9cbdc}
+.layout{grid-template-columns:190px minmax(0,1fr);gap:34px}
+.sidebar{background:rgba(255,253,253,.78);border:1px solid #e9e2ef;border-radius:4px 28px 4px 28px;padding:20px 13px;box-shadow:var(--shadow)}
+.side-label{font:9px 'DM Sans',sans-serif;letter-spacing:2px;color:#aaa0b5}
+.nav{border-radius:3px 14px 3px 14px;font-size:12px;font-weight:500;color:#79758c;padding:12px 13px}
+.nav:hover{background:#f7f1f8}.nav.active{background:#eee7f6;color:#544c70;box-shadow:none}
+.nav-icon{font-size:16px}.side-note{background:#f5e8ef;border-radius:3px 19px 3px 19px;color:#80677c;font:italic 17px 'Cormorant Garamond',serif;padding:18px;line-height:1.3}
+.side-note:after{content:'✧';color:#b58eaa}
+.eyebrow{font:9px 'DM Sans',sans-serif;letter-spacing:2.2px;color:#a18daa}
+h1{font:500 clamp(36px,4.5vw,54px) 'Cormorant Garamond',serif;letter-spacing:-.5px;color:#4c4663;margin:8px 0 4px}
+h1 em{color:#ad8caf;font-style:italic}.sub{font-size:12px;color:#92899e;letter-spacing:.1px;margin-bottom:26px}
+.hero{grid-template-columns:1.45fr .85fr;gap:14px;margin-bottom:23px}
+.hero-main{background:linear-gradient(120deg,#e2eee9,#e7e5f5 78%);border:1px solid #dce5e8;border-radius:3px 38px 3px 38px;padding:30px 34px;min-height:220px}
+.hero-main:after{content:'✧';right:33px;top:13px;font-size:125px;color:#fff9;font-weight:400}
+.hero-main h2{font:500 38px 'Cormorant Garamond',serif;color:#4c5067;max-width:350px;margin:16px 0 8px}
+.hero-main p{font-size:12px;color:#747c8d;line-height:1.75;max-width:330px}
+.hero-stamp{font:9px 'DM Sans',sans-serif;letter-spacing:2px;color:#7d9c98}
+.hero-art{font-size:76px;right:62px;bottom:-10px;filter:drop-shadow(0 7px 8px #7b739020)}
+.hero-side{background:linear-gradient(145deg,#f3e2eb,#f4edda);border:1px solid #efdfeb;border-radius:38px 3px 38px 3px;padding:25px}
+.hero-side .tiny{font:9px 'DM Sans',sans-serif;letter-spacing:2px;color:#a17e98}
+.hero-side strong{font:500 30px 'Cormorant Garamond',serif;color:#715b76;line-height:1.05}
+.hero-side p{font-size:11px;color:#927d91;line-height:1.7}
+.hero-side .flower{font-size:61px;color:#fff9}
+.stats{gap:10px;margin-bottom:28px}
+.stat{background:rgba(255,253,253,.8);border:0;border-bottom:1px solid #e7deeb;border-radius:0;box-shadow:none;padding:13px 15px}
+.stat .s-icon{font-size:15px;opacity:.8}.stat b{font:500 31px 'Cormorant Garamond',serif;color:#615a78}.stat small{font:9px 'DM Sans',sans-serif;letter-spacing:1.5px;color:#a098aa}
+.section-head{margin:29px 0 15px}.section-head h3{font:500 25px 'Cormorant Garamond',serif;color:#514b68}
+.text-link{color:#9c7fa0;font-size:11px}
+.btn{border-radius:2px 16px 2px 16px;padding:11px 18px;background:#716783;font-size:11px;letter-spacing:.2px}
+.btn:hover{box-shadow:0 7px 15px #71678320}.btn.soft{background:#e2eee9;color:#54736c}.btn.pink{background:#f2dce8;color:#875e78}.btn.outline{border-radius:2px 14px 2px 14px;color:#6b637d;border-color:#ded5e6}
+.outfit-strip{gap:15px}.look-card{background:rgba(255,253,253,.9);border:1px solid #ece4ef;border-radius:3px 24px 3px 24px;padding:12px;box-shadow:var(--shadow)}
+.look-visual{border-radius:2px 17px 2px 17px;height:125px;font-size:42px}
+.look-visual:after{content:'✧';color:#fff;font-size:18px}
+.look-card h4{font:600 19px 'Cormorant Garamond',serif;color:#625a76}.look-card p{font-size:10px;color:#9a91a2}
+.grid-items{gap:15px}.clothing-card{background:rgba(255,253,253,.9);border:1px solid #ece4ef;border-radius:3px 22px 3px 22px;padding:10px;box-shadow:var(--shadow)}
+.clothing-photo{border-radius:2px 15px 2px 15px;height:150px;background:linear-gradient(145deg,#e8e1f4,#e0edf0)}
+.clothing-card h4{font:600 18px 'Cormorant Garamond',serif;color:#5c5572}
+.clothing-card small{font:9px 'DM Sans',sans-serif;letter-spacing:1.1px;color:#a097a9}
+.mini-btn{border-radius:2px 12px 2px 12px;border-color:#e8dfeb;color:#847a91}
+.mini-btn.selected{background:#e2eee9;border-color:#d4e7df;color:#52746a}
+.toolbar{gap:8px}.field{border:1px solid #e8e0ed;background:#fffdfd;border-radius:2px 13px 2px 13px;font-size:12px}
+.field:focus{border-color:#b7a4ca;box-shadow:0 0 0 3px #e8e0f540}
+.empty{border:1px dashed #d8cde1;border-radius:3px 24px 3px 24px;background:#fffdfd99;color:#91889e}
+.empty span{color:#b49bb9}
+.two-col{gap:17px}.panel{background:rgba(255,253,253,.9);border:1px solid #ece4ef;border-radius:3px 25px 3px 25px;box-shadow:var(--shadow);padding:20px}
+.panel h3{font:500 23px 'Cormorant Garamond',serif;color:#5b5472}
+.preview-box{background:linear-gradient(145deg,#e3eaf7,#eee5f2);border-radius:3px 23px 3px 23px}
+.preview-box p{color:#827b9b}.picked{background:#f5edcf;border-radius:2px 12px 2px 12px;color:#82734f}
+.plan-row{background:#fffdfd;border:1px solid #ece4ef;border-radius:3px 18px 3px 18px;padding:14px}
+.plan-date{background:#eee7f6;border-radius:2px 13px 2px 13px;color:#74698c}
+.plan-info b{font:600 18px 'Cormorant Garamond',serif;color:#625a76}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;padding:8px;border-radius:20px}.side-label,.side-note{display:none}.nav{flex:0 0 auto;margin:0;padding:10px}.nav-icon{width:auto}.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.shell{padding:18px 14px 35px}.topbar{align-items:flex-start}.tagline{font-size:8px}.date-chip{display:none}.outfit-strip{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.hero-main{padding:24px;min-height:210px}.hero-art{right:24px;font-size:62px}.hero-main h2{font-size:32px}.stats{gap:7px}.stat{padding:12px}.grid-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* WHIMSICAL CLOSETTE — illustrated wardrobe edition */
+:root{--ink:#39354e;--muted:#888198;--paper:#f8f5f0;--white:#fffdf9;--mint:#dce9df;--teal:#9fc9c2;--blue:#dce8f7;--pink:#f0d7df;--lilac:#e5ddf2;--butter:#f5e8bf;--line:#e9e1e8;--shadow:0 12px 30px #6257730c}
+body{font-family:'Nunito Sans',sans-serif;background-color:#f8f5f0;background-image:radial-gradient(#c8b9d7 0.6px,transparent .6px);background-size:22px 22px;color:var(--ink)}
+.logo{font:400 36px 'Berkshire Swash',cursive;letter-spacing:0;color:#514562}
+.logo span{color:#b47e9b}.tagline,.eyebrow,.side-label,.hero-stamp,.hero-side .tiny{font-family:'Nunito Sans',sans-serif;letter-spacing:2px}
+h1,h2,h3,.section-head h3,.hero-main h2,.hero-side strong,.look-card h4,.clothing-card h4,.panel h3,.modal-head h3,.plan-info b,.plan-date b,.stat b{font-family:'Fraunces',serif;font-variation-settings:"SOFT" 45,"WONK" 1}
+h1{font-weight:500;letter-spacing:-1.2px;font-size:clamp(34px,4.2vw,49px)}
+h1 em{color:#ad829f}
+.brandmark{background:#e6ddf2;border-color:#d8cbe7;color:#786b96}
+.avatar{font:400 18px 'Berkshire Swash',cursive;background:#f0dce5;color:#8e6982}
+.sidebar{background:#f1edf3;border-color:#e7dfe9}
+.nav.active{background:#fffdf9;color:#5d506e;box-shadow:0 4px 14px #75658110}
+.side-note{background:#e6e1f2;color:#746681;font:italic 17px 'Fraunces',serif}
+.hero-main{background:linear-gradient(125deg,#e2eee7,#dfe7f6 58%,#eee0ef);border:1px solid #e0e3e9}
+.hero-side{background:linear-gradient(145deg,#f4e2e7,#f4edcf);border:1px solid #eee1dc}
+.hero-art{width:128px;height:145px;right:35px;bottom:-7px;font-size:0}
+.hero-art svg{width:100%;height:100%;filter:drop-shadow(0 8px 5px #76627f20)}
+.stat{background:#fffdf9;border-color:#eee6eb}
+.stat b{font-weight:500;font-size:30px}
+.btn{font-family:'Nunito Sans',sans-serif;font-weight:800;letter-spacing:.3px}
+.btn:not(.soft):not(.pink):not(.outline){background:#655b79}
+.btn.soft{background:#dce9df;color:#4f7165}.btn.pink{background:#f0d7df;color:#835e72}
+.clothing-photo{height:158px;border-radius:48% 48% 18px 18px / 17% 17% 18px 18px;display:flex;align-items:center;justify-content:center;position:relative}
+.clothing-photo:before{content:'';position:absolute;inset:9px;border:1px solid #fff9;border-radius:inherit;pointer-events:none}
+.garment-art{height:90%;max-width:90%;width:100%;overflow:visible;filter:drop-shadow(0 5px 3px #554a6318);transition:transform .25s ease}
+.clothing-card:hover .garment-art{transform:translateY(-4px) rotate(-2deg)}
+.clothing-photo img{position:relative;z-index:1;border-radius:inherit}
+.clothing-card{border-radius:6px 22px 6px 22px;background:#fffdf9}
+.clothing-card h4{font-size:19px;font-weight:500}
+.clothing-card small{font-family:'Nunito Sans',sans-serif;letter-spacing:1px;font-size:9px}
+.look-card{border-radius:6px 24px 6px 24px;background:#fffdf9}
+.look-card h4{font-size:20px;font-weight:500}
+.outfit-art{height:126px;border-radius:5px 19px 5px 19px;display:flex;align-items:center;justify-content:center;gap:0;overflow:hidden;padding:8px}
+.outfit-art .garment-art{width:25%;height:88%;margin:0 -3px}
+.outfit-art .garment-art:nth-child(even){transform:translateY(7px) rotate(3deg)}
+.outfit-art .garment-art:nth-child(odd){transform:translateY(-3px) rotate(-3deg)}
+.outfit-art .little-sparkle{font-size:42px;color:#9b83a8}
+.preview-box{background:linear-gradient(135deg,#e7e1f2,#e0edf0);border-radius:5px 25px 5px 25px}
+.preview-emojis{display:flex;align-items:center;justify-content:center;gap:0;min-height:90px}
+.preview-emojis .garment-art{width:25%;height:94px;margin:0 -4px}
+.preview-emojis .little-sparkle{font-size:45px;color:#9b83a8}
+.plan-date{background:#e8e1f2}
+.field{font-family:'Nunito Sans',sans-serif}
+.mini-btn{font-family:'Nunito Sans',sans-serif}
+@media(max-width:620px){.clothing-photo{height:132px}.outfit-art{height:108px}}
+
+:root{
+ --ink:#38334f;--muted:#817a96;--paper:#fbf7f2;--white:#fffdfb;
+ --mint:#ccebdc;--teal:#78c7bd;--blue:#c8ddfb;--pink:#f5c9dc;
+ --lilac:#d9cafa;--butter:#f8e59e;--line:#eadfeb;
+ --shadow:0 13px 32px #66527b12;
+}
+body{font-family:'Quicksand',sans-serif;background-color:#fbf7f2;background-image:radial-gradient(#d7c8e5 0.75px,transparent .75px);background-size:23px 23px;color:var(--ink)}
+button,input,select{font-family:'Quicksand',sans-serif}
+.logo{font:700 35px 'DM Serif Display',serif;letter-spacing:-.7px}
+h1,h2,h3,.section-head h3,.hero-main h2,.hero-side strong,.look-card h4,.clothing-card h4,.panel h3,.modal-head h3,.plan-info b,.plan-date b,.stat b{
+ font-family:'DM Serif Display',serif;font-weight:400;letter-spacing:.1px
+}
+h1{font-size:clamp(35px,4.3vw,51px);line-height:1.04}
+h1 em{color:#a16ca0}
+.eyebrow,.tagline,.side-label,.hero-stamp,.hero-side .tiny{font-family:'Quicksand',sans-serif;font-weight:700;letter-spacing:1.8px}
+.tagline{font-size:9px}
+.nav,.btn,.field,.mini-btn,.clothing-card small,.stat small,.date-chip{font-family:'Quicksand',sans-serif}
+.nav{font-weight:700}
+.sidebar{background:linear-gradient(160deg,#f2eafb,#edf6f1);border-color:#e8dcef}
+.nav.active{background:#fffdfb;color:#65517c;box-shadow:0 5px 15px #76618d12}
+.side-note{background:linear-gradient(135deg,#f7dce8,#e7ddfa);color:#745b7a;font:italic 16px 'DM Serif Display',serif}
+.hero-main{background:linear-gradient(120deg,#d4f0e5 0%,#d5e4fb 48%,#f0d9ee 100%);border:1px solid #e2ddec}
+.hero-side{background:linear-gradient(145deg,#f8d9e5,#f9edbd 80%);border:1px solid #f0dfd9}
+.hero-main h2{font-size:34px}.hero-side strong{font-size:28px}
+.stat{border-radius:5px 22px 5px 22px;background:linear-gradient(145deg,#fffdfb,#f8f2fa);border-color:#eee4ed}
+.stat:nth-child(2){background:linear-gradient(145deg,#fffdfb,#e9f5f0)}
+.stat:nth-child(3){background:linear-gradient(145deg,#fffdfb,#edf1ff)}
+.stat:nth-child(4){background:linear-gradient(145deg,#fffdfb,#fff5d9)}
+.stat b{font-size:32px}
+.btn{font-weight:700;letter-spacing:.1px}
+.btn:not(.soft):not(.pink):not(.outline){background:#67577f}
+.btn.soft{background:#ccebdc;color:#426c61}.btn.pink{background:#f5c9dc;color:#80526c}
+.btn.outline{border-color:#d9cde2;color:#665779}
+.field{border-radius:5px 15px 5px 15px}
+.clothing-card{border-radius:5px 25px 5px 25px;box-shadow:0 8px 20px #6b58750a}
+.clothing-photo{border-radius:48% 48% 15px 15px / 17% 17% 15px 15px;height:164px}
+.clothing-card h4{font-size:20px}
+.look-card{border-radius:5px 25px 5px 25px}
+.look-card h4{font-size:21px}
+.panel{border-radius:5px 26px 5px 26px}
+.panel h3,.modal-head h3{font-size:24px}
+.mini-btn{border-radius:5px 13px 5px 13px;font-weight:700}
+.plan-row{border-radius:5px 19px 5px 19px}
+.plan-date{border-radius:5px 14px 5px 14px}
+.preview-box{background:linear-gradient(135deg,#dce8ff,#f2dff0 55%,#d9f0e6)}
+.picked{background:#f8e9b6;border-radius:5px 13px 5px 13px}
+.bar{background:linear-gradient(90deg,#80c9bc,#a69bd9,#e5a7c3)}
+.toast{font-family:'Quicksand',sans-serif;font-weight:700}
+@media(max-width:620px){.clothing-photo{height:138px}}
+
+
+/* CLOSSETTE COLOR PARTY — dreamy, but with more joy and contrast */
+:root{
+ --ink:#39304f;--muted:#81768f;--paper:#fff8f2;--white:#fffefd;
+ --mint:#bcebd8;--teal:#65c9bd;--blue:#bcd9ff;--pink:#f6b8d2;
+ --lilac:#d1bafa;--butter:#ffe58f;--line:#eaddec;
+ --shadow:0 13px 32px #66527b14;
+}
+body{background-color:#fff8f2;background-image:radial-gradient(#d9bde7 1px,transparent 1px),radial-gradient(#f2c1d4 .8px,transparent .8px);background-size:27px 27px,43px 43px;background-position:0 0,12px 15px;color:var(--ink)}
+.topbar{border-bottom:1px solid #f0e1eb;padding-bottom:17px}
+.brandmark{background:linear-gradient(145deg,#ffd9e8,#d9c8ff 55%,#c8f0df);color:#725b91}
+.sidebar{background:linear-gradient(165deg,#f4e9ff,#e4f6ef 58%,#fff0d7);border-color:#e9d8ef}
+.nav.active{background:linear-gradient(100deg,#fff,#fce5ef);color:#6a4f7d}
+.side-note{background:linear-gradient(135deg,#ffd9e8,#e4d7ff 55%,#d5f0e5);color:#705679}
+.hero-main{background:linear-gradient(112deg,#c8f0df 0%,#c9e0ff 38%,#e7d6ff 72%,#ffd8e8 100%);border-color:#e6d8f1}
+.hero-side{background:linear-gradient(145deg,#ffe1eb,#fff0b9 55%,#dff5e9);border-color:#f2dce3}
+.stat:nth-child(1){background:linear-gradient(145deg,#fff,#e0f6ec)}
+.stat:nth-child(2){background:linear-gradient(145deg,#fff,#fce2ed)}
+.stat:nth-child(3){background:linear-gradient(145deg,#fff,#e5e1ff)}
+.stat:nth-child(4){background:linear-gradient(145deg,#fff,#fff1bf)}
+.clothing-card:nth-child(6n+1) .clothing-photo{background:linear-gradient(145deg,#f9d9e7,#ffe9c4)!important}
+.clothing-card:nth-child(6n+2) .clothing-photo{background:linear-gradient(145deg,#d8eaff,#e4dcff)!important}
+.clothing-card:nth-child(6n+3) .clothing-photo{background:linear-gradient(145deg,#d8f2e6,#fff0bd)!important}
+.clothing-card:nth-child(6n+4) .clothing-photo{background:linear-gradient(145deg,#e8dcff,#f8dce9)!important}
+.clothing-card:nth-child(6n+5) .clothing-photo{background:linear-gradient(145deg,#fff0c8,#d8eef2)!important}
+.clothing-card:nth-child(6n) .clothing-photo{background:linear-gradient(145deg,#f9d9c9,#e4d9ff)!important}
+.look-card:nth-child(4n+1){background:linear-gradient(155deg,#fff,#fff0f5)}
+.look-card:nth-child(4n+2){background:linear-gradient(155deg,#fff,#eff7ff)}
+.look-card:nth-child(4n+3){background:linear-gradient(155deg,#fff,#f1fbed)}
+.look-card:nth-child(4n){background:linear-gradient(155deg,#fff,#fff7dc)}
+.preview-box{background:linear-gradient(125deg,#c9f0e2,#d4e4ff 35%,#e8d9ff 68%,#ffe0eb);border:1px solid #e7d9ef}
+.picked{background:#ffe9a9;color:#76613b}
+.btn:not(.soft):not(.pink):not(.outline){background:linear-gradient(100deg,#7760a4,#b16e9b);color:white}
+.btn.soft{background:#c8f0df;color:#426c61}.btn.pink{background:#f8c8dc;color:#80526c}
+.stylist-studio{position:relative;overflow:hidden;margin:0 0 18px;padding:24px 25px 17px;border:1px solid #e8d8ef;border-radius:5px 29px 5px 29px;background:linear-gradient(115deg,#d8f4e8 0%,#d9e8ff 33%,#eee0ff 66%,#ffe0e9 100%);box-shadow:0 12px 28px #7d659510}
+.stylist-studio:after{content:"✧  ·  ✦  ·  ✧";position:absolute;right:25px;top:20px;color:#fff;font-size:22px;letter-spacing:7px;opacity:.9}
+.stylist-copy{max-width:600px}
+.stylist-kicker{font-size:9px;font-weight:700;letter-spacing:2px;color:#83719b}
+.stylist-copy h2{font:400 31px 'DM Serif Display',serif;margin:6px 0;color:#514564}
+.stylist-copy h2 i{color:#ad709d}
+.stylist-copy p{font-size:11px;color:#776f8c;margin:0 0 14px;max-width:460px;line-height:1.7}
+.stylist-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stylist-controls .field{width:auto;min-width:155px;background:#ffffffd9}
+.stylist-controls .btn{min-width:120px}
+.stylist-controls .style-button{background:linear-gradient(100deg,#7861a7,#c06f9d)!important}
+.stylist-result{display:flex;align-items:center;gap:12px;margin-top:15px;padding:12px 15px;border:1px solid #ffffffb8;border-radius:4px 16px 4px 16px;background:#ffffffa6;color:#5b526e}
+.result-star{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#ffe5a2,#ffd9e9);color:#9a6d91;font-size:20px}
+.stylist-result b{display:block;font:400 17px 'DM Serif Display',serif}
+.stylist-result small{display:block;margin-top:2px;color:#827991;font-size:10px}
+.mix-look-art{display:flex;justify-content:center;align-items:flex-end;gap:0;min-height:145px;padding:8px 4px 0}
+.mix-look-art .garment-art{width:78px;height:112px;margin:0 -8px;filter:drop-shadow(0 5px 5px #64587918)}
+.mix-look-art .garment-art:nth-child(2){transform:translateY(-10px) rotate(5deg)}
+.mix-look-art .garment-art:nth-child(3){transform:rotate(-5deg)}
+.mix-look-art .garment-art:nth-child(4){transform:translateY(-7px) rotate(7deg)}
+#mixPreview{display:flex;align-items:flex-end;justify-content:center;gap:0;min-height:130px}
+#mixPreview .garment-art{width:82px;height:120px;margin:0 -8px;filter:drop-shadow(0 6px 5px #66547b20)}
+#mixPreview .garment-art:nth-child(2){transform:translateY(-10px) rotate(5deg)}
+#mixPreview .garment-art:nth-child(3){transform:rotate(-5deg)}
+#mixPreview .garment-art:nth-child(4){transform:translateY(-8px) rotate(7deg)}
+@media(max-width:650px){.stylist-studio{padding:20px 16px}.stylist-studio:after{right:14px;font-size:16px}.stylist-controls .field{width:100%}.stylist-controls .btn{flex:1}.stylist-copy h2{font-size:27px}}
+
+
+/* CLOSSETTE — BOLD COLOR PLAY: punchy, joyful, editorial */
+:root{
+ --ink:#302344;--muted:#756783;--paper:#fff8f0;--white:#fffefa;
+ --mint:#a9e8c9;--teal:#42c9b6;--blue:#8eb8ff;--pink:#ff9ec8;
+ --lilac:#b9a0ff;--butter:#ffe36f;--line:#ead9eb;
+ --shadow:0 14px 34px #40264f17;
+}
+body{
+ background-color:#fff8f0;
+ background-image:radial-gradient(#d5b6ed 1px,transparent 1px),radial-gradient(#ffc0d9 .9px,transparent .9px);
+ background-size:26px 26px,41px 41px;background-position:0 0,13px 17px;
+ color:var(--ink)
+}
+.logo{color:#3c2853}
+.logo span{color:#f05d91}
+.brandmark{background:conic-gradient(from 25deg,#ff9ec8,#ffe36f,#a9e8c9,#8eb8ff,#b9a0ff,#ff9ec8);color:#49345f;border:2px solid #fff}
+.tagline{color:#9c6489}
+.date-chip{background:#fffefa;border-color:#ead9eb;color:#6e5a7d}
+.sidebar{
+ background:linear-gradient(155deg,#f5e8ff 0%,#e3f8ed 46%,#fff0c2 100%);
+ border-color:#e8d4ef;box-shadow:0 12px 28px #5a3d6810
+}
+.nav.active{background:linear-gradient(100deg,#ffcee2,#e2d6ff);color:#573a69}
+.side-note{background:linear-gradient(135deg,#ffb9d4,#c9b6ff 55%,#aee9d4);color:#563c67}
+.hero-main{
+ background:linear-gradient(112deg,#9de5ca 0%,#a9d2ff 32%,#c5adff 63%,#ffb4d2 100%);
+ border:1px solid #d8c4ed
+}
+.hero-main h2{color:#3f3457}
+.hero-main p{color:#5d5875}
+.hero-stamp{color:#4e7e72}
+.hero-side{
+ background:linear-gradient(145deg,#ffb3d0 0%,#ffd96c 54%,#c5b3ff 100%);
+ border:1px solid #f2d2d9
+}
+.hero-side .tiny{color:#80516d}
+.hero-side strong{color:#563d64}
+.hero-side p{color:#755b75}
+.stat{border:1px solid #efe1ed}
+.stat:nth-child(1){background:linear-gradient(145deg,#fffefa,#c9f2df)}
+.stat:nth-child(2){background:linear-gradient(145deg,#fffefa,#ffd2e4)}
+.stat:nth-child(3){background:linear-gradient(145deg,#fffefa,#d9ceff)}
+.stat:nth-child(4){background:linear-gradient(145deg,#fffefa,#ffeb9b)}
+.stat b{color:#493858}
+.btn:not(.soft):not(.pink):not(.outline){
+ background:linear-gradient(100deg,#7046a8,#ed5c99)!important;color:white
+}
+.btn.soft{background:#a9e8c9;color:#285e52}
+.btn.pink{background:#ffb1d0;color:#793b5c}
+.btn.outline{background:#fffefa;border-color:#cdb9df;color:#654c7b}
+.field{border-color:#e4d4e8;background:#fffefa}
+.field:focus{border-color:#a98bdb;box-shadow:0 0 0 3px #d8caff80}
+.stylist-studio{
+ background:linear-gradient(112deg,#b0edcf 0%,#9cc9ff 28%,#c6adff 55%,#ffadd0 78%,#ffe37b 100%);
+ border:1px solid #d9c3eb;box-shadow:0 14px 30px #6b4a8317
+}
+.stylist-kicker{color:#604c7a}
+.stylist-copy h2{color:#3d3154}
+.stylist-copy h2 i{color:#d34f91}
+.stylist-copy p{color:#5f5574}
+.stylist-result{background:#fffdf0c9;border-color:#fff}
+.result-star{background:linear-gradient(145deg,#ffe36f,#ff9ec8);color:#744a7c}
+.clothing-card:nth-child(8n+1) .clothing-photo{background:linear-gradient(145deg,#ffb7d3,#ffe17d)!important}
+.clothing-card:nth-child(8n+2) .clothing-photo{background:linear-gradient(145deg,#a8d3ff,#c7b4ff)!important}
+.clothing-card:nth-child(8n+3) .clothing-photo{background:linear-gradient(145deg,#a9e8c9,#ffe58a)!important}
+.clothing-card:nth-child(8n+4) .clothing-photo{background:linear-gradient(145deg,#ffc49d,#ffb4d6)!important}
+.clothing-card:nth-child(8n+5) .clothing-photo{background:linear-gradient(145deg,#d4baff,#a8e8df)!important}
+.clothing-card:nth-child(8n+6) .clothing-photo{background:linear-gradient(145deg,#ffdf75,#a8caff)!important}
+.clothing-card:nth-child(8n+7) .clothing-photo{background:linear-gradient(145deg,#ff9fc2,#b9e8a9)!important}
+.clothing-card:nth-child(8n) .clothing-photo{background:linear-gradient(145deg,#a9d5ff,#ffc1a9)!important}
+.look-card:nth-child(5n+1){background:linear-gradient(155deg,#fffefa,#ffe2ed)}
+.look-card:nth-child(5n+2){background:linear-gradient(155deg,#fffefa,#e3ddff)}
+.look-card:nth-child(5n+3){background:linear-gradient(155deg,#fffefa,#d9f5e8)}
+.look-card:nth-child(5n+4){background:linear-gradient(155deg,#fffefa,#fff0b9)}
+.look-card:nth-child(5n){background:linear-gradient(155deg,#fffefa,#dcecff)}
+.preview-box{background:linear-gradient(125deg,#a9e8c9,#9fcaff 30%,#c6adff 58%,#ffb4d2 80%,#ffe36f)}
+.picked{background:#ffe36f;color:#644c38}
+.plan-date{background:#d9ccff;color:#5d477e}
+.empty{background:linear-gradient(135deg,#fff7e7,#f8e7ff);border-color:#d9c2eb}
+.bar{background:linear-gradient(90deg,#42c9b6,#8eb8ff,#b9a0ff,#ff9ec8,#ffe36f)}
+/* Brighter accent details, but keep long-form text calm and readable. */
+.section-head h3{color:#49365e}
+.text-link{color:#d04e8d}
+.mini-btn.selected{background:#c8f0de;border-color:#7ccbb2;color:#35695c}
+
+
+/* CLOSETTE — FLAT COLOR EDITION: solid colors, no gradients */
+body{background:#fff8f0!important;background-image:none!important}
+.brandmark{background:#ff80b5!important;color:#51283e!important;border:2px solid #fff}
+.sidebar{background:#e9ddff!important;border-color:#cdb7f3!important}
+.nav.active{background:#ffcae0!important;color:#60324c!important}
+.side-note{background:#a9e8c9!important;color:#285943!important}
+.hero-main{background:#a9e8c9!important;border:2px solid #315c49!important}
+.hero-side{background:#ffe36f!important;border:2px solid #765d1c!important}
+.stat,.stat:nth-child(1),.stat:nth-child(2),.stat:nth-child(3),.stat:nth-child(4){background:#fff!important;border:1.5px solid #40364a!important}
+.clothing-photo{background:#e4dcff!important}
+.clothing-card:nth-child(8n+1) .clothing-photo{background:#ffcae0!important}
+.clothing-card:nth-child(8n+2) .clothing-photo{background:#b9d5ff!important}
+.clothing-card:nth-child(8n+3) .clothing-photo{background:#bcebd4!important}
+.clothing-card:nth-child(8n+4) .clothing-photo{background:#ffd0b5!important}
+.clothing-card:nth-child(8n+5) .clothing-photo{background:#d9caff!important}
+.clothing-card:nth-child(8n+6) .clothing-photo{background:#ffeb9b!important}
+.clothing-card:nth-child(8n+7) .clothing-photo{background:#ffb7cf!important}
+.clothing-card:nth-child(8n) .clothing-photo{background:#b9e8e2!important}
+.look-card:nth-child(5n+1){background:#ffdfeb!important}
+.look-card:nth-child(5n+2){background:#e6ddff!important}
+.look-card:nth-child(5n+3){background:#dff5e8!important}
+.look-card:nth-child(5n+4){background:#fff0b9!important}
+.look-card:nth-child(5n){background:#deebff!important}
+.preview-box{background:#b9d5ff!important;border:2px solid #4b4770!important}
+.btn:not(.soft):not(.pink):not(.outline){background:#6546a5!important;color:white!important}
+.stylist-studio{background:#ffcae0!important;border:2px solid #65405a!important;box-shadow:5px 5px 0 #65405a!important}
+.stylist-controls .style-button{background:#6546a5!important}
+.result-star{background:#ffe36f!important;color:#65405a!important}
+.empty{background:#fff0b9!important;border-color:#8c6b31!important}
+.bar{background:#42c9b6!important}
+
+
+/* CLOSETTE — SOFT PATTERN + PLAYFUL TYPE EDITION
+   Bootzy TM is used when its licensed webfont is supplied; Cabinet Grotesk is the web-safe stand-in meanwhile. */
+:root{
+ --ink:#494252;--muted:#8d8491;--paper:#fbf7f1;--white:#fffdfb;
+ --mint:#dcebe1;--teal:#9bbdb7;--blue:#dfe9f5;--pink:#f2dce3;
+ --lilac:#e8e0ef;--butter:#f4eacb;--line:#ebe2e4;
+ --shadow:0 9px 24px #6257730b;
+}
+body{font-family:'Nunito Sans',sans-serif;background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='4' cy='4' r='1' fill='%23d8c9d6' fill-opacity='.58'/%3E%3C/svg%3E");background-size:22px 22px;color:var(--ink)}
+button,input,select{font-family:'Nunito Sans',sans-serif}
+.logo{font-family:'Bootzy TM','Cabinet Grotesk',sans-serif;font-size:36px;font-weight:800;letter-spacing:-1.7px;color:#55465b}
+.logo span{color:#b77d91}
+h1,h2,h3,.section-head h3,.hero-main h2,.hero-side strong,.look-card h4,.clothing-card h4,.panel h3,.modal-head h3,.plan-info b,.plan-date b,.stat b{font-family:'Bootzy TM','Cabinet Grotesk',sans-serif;font-weight:700;letter-spacing:-.7px}
+h1{font-size:clamp(34px,4.2vw,49px);line-height:1.02;letter-spacing:-1.4px;color:#50475b}
+h1 em{color:#ad7e98}
+.hero-main h2{font-size:34px;line-height:1.08;color:#4e635d}
+.hero-side strong{font-size:28px;color:#765866}
+.section-head h3{font-size:24px;color:#5b5064}
+.look-card h4,.clothing-card h4{font-size:19px;letter-spacing:-.35px}
+.panel h3,.modal-head h3{font-size:23px}
+.plan-info b{font-size:17px}
+.stat b{font-size:31px}
+.tagline,.eyebrow,.side-label,.hero-stamp,.hero-side .tiny{font-family:'Nunito Sans',sans-serif;letter-spacing:1.6px}
+.sidebar{background-color:#f0eaf1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='5' cy='5' r='1' fill='%23cbb9d0' fill-opacity='.38'/%3E%3C/svg%3E");background-size:26px 26px;border:1px solid #e7dce8;box-shadow:var(--shadow)}
+.nav.active{background:#fffdfb;color:#66566b;box-shadow:0 4px 12px #66536c12}
+.side-note{background-color:#e9e0ef;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='M0 9H18M9 0V18' stroke='%23c9b7d2' stroke-opacity='.34' stroke-width='1'/%3E%3C/svg%3E");background-size:18px 18px;color:#77647e;font:italic 16px 'Nunito Sans',sans-serif}
+.hero-main{background-color:#dcebe1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='7' cy='7' r='1.4' fill='%23a8c8b7' fill-opacity='.55'/%3E%3C/svg%3E");background-size:34px 34px;border:1px solid #d2e3d9}
+.hero-side{background-color:#f2dce3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M0 0H20V20H0Z M10 0V20 M0 10H20' fill='none' stroke='%23dcbecb' stroke-opacity='.48' stroke-width='1'/%3E%3C/svg%3E");background-size:20px 20px;border:1px solid #ead0da}
+.stat{background:#fffdfb;border:1px solid #eee5e7;border-radius:6px 20px 6px 20px;box-shadow:var(--shadow)}
+.btn{font-family:'Nunito Sans',sans-serif;font-weight:800;letter-spacing:.15px}
+.btn:not(.soft):not(.pink):not(.outline){background:#6e6077}
+.btn.soft{background:#dcebe1;color:#4e7063}.btn.pink{background:#f2dce3;color:#805d70}
+.btn.outline{border-color:#dfd3e1;color:#695a72}
+.look-card,.clothing-card,.panel{background:#fffdfb;border-color:#eee5e7;box-shadow:var(--shadow)}
+.clothing-card h4,.look-card h4{color:#5c5063}
+.clothing-photo{background-color:#e4eaf4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Ccircle cx='4' cy='4' r='1' fill='%23c0c9dd' fill-opacity='.6'/%3E%3C/svg%3E");background-size:18px 18px}
+.clothing-card:nth-child(6n+1) .clothing-photo{background-color:#f3e0e6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='5' cy='5' r='1' fill='%23d7aebd' fill-opacity='.55'/%3E%3C/svg%3E")}
+.clothing-card:nth-child(6n+2) .clothing-photo{background-color:#e2ede5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M0 11H22M11 0V22' stroke='%23b3cdbd' stroke-opacity='.45'/%3E%3C/svg%3E")}
+.clothing-card:nth-child(6n+3) .clothing-photo{background-color:#f4ebd3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 0L24 24M24 0L0 24' stroke='%23ddcf9e' stroke-opacity='.35'/%3E%3C/svg%3E")}
+.clothing-card:nth-child(6n+4) .clothing-photo{background-color:#e8e1f0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='5' cy='5' r='1' fill='%23c1afd2' fill-opacity='.55'/%3E%3C/svg%3E")}
+.clothing-card:nth-child(6n+5) .clothing-photo{background-color:#e0eaf2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M0 5H20M0 15H20' stroke='%23b5c9d8' stroke-opacity='.5'/%3E%3C/svg%3E")}
+.clothing-card:nth-child(6n) .clothing-photo{background-color:#f4e2d8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='5' cy='5' r='1' fill='%23d6b4a5' fill-opacity='.55'/%3E%3C/svg%3E")}
+.outfit-art,.preview-box{background-color:#e9e2ef;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='6' r='1' fill='%23c3b1d0' fill-opacity='.55'/%3E%3C/svg%3E");background-size:24px 24px}
+.field,.mini-btn{font-family:'Nunito Sans',sans-serif}
+@media(max-width:620px){.logo{font-size:31px}.hero-main h2{font-size:30px}}
+
+
+
+/* C LO S E T T E — visible soft-pattern layer */
+body{
+  background-color:#fbf6ef;
+  background-image:radial-gradient(#d9b8bd 1.15px, transparent 1.15px);
+  background-size:19px 19px;
+}
+.sidebar{
+  background-color:#f1eaf4;
+  background-image:
+    linear-gradient(90deg, #ffffff70 1px, transparent 1px),
+    linear-gradient(#ffffff70 1px, transparent 1px);
+  background-size:14px 14px;
+  border-color:#e5d9e8;
+}
+.hero-main{
+  background-color:#dcebdc;
+  background-image:radial-gradient(#ffffffb8 1.8px, transparent 1.8px);
+  background-size:17px 17px;
+}
+.hero-side{
+  background-color:#f4dce1;
+  background-image:repeating-linear-gradient(135deg, #ffffff55 0 2px, transparent 2px 13px);
+}
+.side-note{
+  background-color:#e9e1f2;
+  background-image:radial-gradient(#b9a8d1 1px, transparent 1px);
+  background-size:12px 12px;
+}
+.stat:nth-child(1), .stat:nth-child(4){
+  background-color:#fff9e9;
+  background-image:radial-gradient(#ead9a7 1px, transparent 1px);
+  background-size:14px 14px;
+}
+.stat:nth-child(2){
+  background-color:#f9e9ed;
+  background-image:radial-gradient(#e8bdc9 1px, transparent 1px);
+  background-size:13px 13px;
+}
+.stat:nth-child(3){
+  background-color:#edf3eb;
+  background-image:radial-gradient(#c4d8bf 1px, transparent 1px);
+  background-size:13px 13px;
+}
+.look-visual{
+  background-color:#f4e3e5;
+  background-image:
+    linear-gradient(90deg, #ffffff70 50%, transparent 50%),
+    linear-gradient(#ffffff70 50%, transparent 50%);
+  background-size:18px 18px;
+}
+.look-card:nth-child(2) .look-visual{
+  background-color:#e8e1f1;
+  background-image:radial-gradient(#b8a6d2 1.5px, transparent 1.5px);
+  background-size:14px 14px;
+}
+.look-card:nth-child(3) .look-visual{
+  background-color:#e5eee2;
+  background-image:repeating-linear-gradient(45deg,#ffffff80 0 3px,transparent 3px 12px);
+}
+.clothing-photo{
+  background-color:#f8e9e8;
+  background-image:radial-gradient(#dfb9c0 1.4px, transparent 1.4px);
+  background-size:15px 15px;
+}
+.clothing-card:nth-child(3n+2) .clothing-photo{
+  background-color:#eee8f5;
+  background-image:
+    linear-gradient(90deg,#ffffff88 50%,transparent 50%),
+    linear-gradient(#ffffff88 50%,transparent 50%);
+  background-size:16px 16px;
+}
+.clothing-card:nth-child(3n) .clothing-photo{
+  background-color:#e8efe3;
+  background-image:repeating-linear-gradient(135deg,#ffffff90 0 2px,transparent 2px 11px);
+}
+.preview-box{
+  background-color:#e5edf5;
+  background-image:radial-gradient(#b4c9dd 1.4px, transparent 1.4px);
+  background-size:15px 15px;
+}
+.panel:nth-child(even){
+  background-color:#fffaf0;
+  background-image:radial-gradient(#eadcb9 1px, transparent 1px);
+  background-size:18px 18px;
+}
+.plan-date{
+  background-color:#eee7f5;
+  background-image:radial-gradient(#c7b8db 1px,transparent 1px);
+  background-size:10px 10px;
+}
+.btn.soft{
+  background-color:#dcebdc;
+  background-image:radial-gradient(#ffffffc0 1px,transparent 1px);
+  background-size:10px 10px;
+}
+.btn.pink{
+  background-color:#f4dce1;
+  background-image:repeating-linear-gradient(135deg,#ffffff70 0 2px,transparent 2px 9px);
+}
+@media(max-width:700px){
+  body{background-size:16px 16px}
+  .hero-main,.hero-side{background-size:14px 14px}
+}
+
+
+
+/* Logo personality + unmistakable polka-dot wallpaper */
+.logo{
+  font-family:'Bagel Fat One', 'Trebuchet MS', sans-serif !important;
+  font-size:36px;
+  font-weight:400;
+  letter-spacing:-1.1px;
+  line-height:1;
+  color:#8d586d;
+  text-shadow:1px 2px 0 #fff7ef;
+  transform:rotate(-1.5deg);
+  transform-origin:left center;
+}
+.logo span{color:#c77b91 !important;}
+.brand{gap:13px}
+.brandmark{
+  width:46px;height:46px;
+  border-radius:16px 16px 13px 17px;
+  background:#f2d9e1 !important;
+  color:#a7657d;
+  border:1px solid #e8c4d0;
+  box-shadow:3px 3px 0 #e5d1e5;
+  transform:rotate(-9deg);
+}
+.tagline{
+  font-family:'Nunito Sans',sans-serif;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.35px;
+  color:#987c85;
+}
+/* Larger, more visible dots across the page background */
+body{
+  background-color:#fbf5ee !important;
+  background-image:radial-gradient(circle, #dfc1c6 1.65px, transparent 1.8px) !important;
+  background-size:22px 22px !important;
+}
+/* Give the main content a little breathing room over the dotted wallpaper */
+.shell{position:relative}
+.sidebar{
+  background-color:#f4edf5 !important;
+  border-color:#e8dce9 !important;
+}
+@media(max-width:700px){
+  .logo{font-size:32px}
+  body{background-size:19px 19px !important}
+}
+
+
+
+/* A little pattern mix — placed in separate zones so it feels curated, not busy */
+.sidebar{
+  background-color:#f6eff4 !important;
+  background-image:
+    linear-gradient(90deg, #d8c9df38 1px, transparent 1px),
+    linear-gradient(#d8c9df38 1px, transparent 1px) !important;
+  background-size:18px 18px !important;
+}
+.hero-side{
+  background-color:#f5e1e4 !important;
+  background-image:
+    repeating-linear-gradient(135deg, #ffffff72 0 3px, transparent 3px 15px) !important;
+  border:1px solid #eed0d7;
+}
+.date-chip{
+  background-color:#fffaf0 !important;
+  background-image:
+    linear-gradient(90deg, #e8d8b9 1px, transparent 1px),
+    linear-gradient(#e8d8b9 1px, transparent 1px) !important;
+  background-size:12px 12px !important;
+  border-color:#eadfcf !important;
+}
+.side-note{
+  background-color:#f7edf0 !important;
+  background-image:
+    radial-gradient(circle at 8px 8px, #d9aab9 1.15px, transparent 1.45px),
+    radial-gradient(circle at 14px 8px, #d9aab9 1.15px, transparent 1.45px),
+    radial-gradient(circle at 11px 3px, #d9aab9 1.15px, transparent 1.45px),
+    radial-gradient(circle at 11px 13px, #d9aab9 1.15px, transparent 1.45px) !important;
+  background-size:25px 25px !important;
+}
+.plan-date{
+  background-color:#f1eaf5 !important;
+  background-image:
+    linear-gradient(90deg, #cbbbdc66 1px, transparent 1px),
+    linear-gradient(#cbbbdc66 1px, transparent 1px) !important;
+  background-size:10px 10px !important;
+}
+.avatar{
+  background-color:#f4dfe5 !important;
+  background-image:repeating-linear-gradient(45deg,#ffffff80 0 2px,transparent 2px 8px) !important;
+  border:1px solid #ebcbd5;
+}
+/* Keep interactive surfaces and text panels calm for readability */
+.nav, .panel, .look-card, .clothing-card, .stat{
+  background-blend-mode:normal;
+}
+.nav.active{background:#fffefa !important}
+.panel{background-color:#fffefa}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">✿</div><div><div class="logo">closette<span>.</span></div><div class="tagline">YOUR LITTLE STYLE UNIVERSE</div></div></div>
+ <div class="top-right"><div class="date-chip" id="todayLabel"></div><div class="avatar">୨୧</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="side-label">THE LITTLE MENU</div>
+ <div class="nav active" data-page="home"><span class="nav-icon">⌂</span> Overview</div>
+ <div class="nav" data-page="wardrobe"><span class="nav-icon">♧</span> My wardrobe</div>
+ <div class="nav" data-page="mix"><span class="nav-icon">✳</span> Mix & match</div>
+ <div class="nav" data-page="saved"><span class="nav-icon">♡</span> Saved looks</div>
+ <div class="nav" data-page="planner"><span class="nav-icon">▦</span> Outfit diary</div>
+ <div class="nav" data-page="stats"><span class="nav-icon">✧</span> My statistics</div>
+ <div class="side-note">“Style is a little story you get to tell every day.”</div>
+</aside>
+<main>
+<section class="page active" id="home">
+ <div class="eyebrow">A fresh page, a fresh outfit ✿</div><h1>Hey, style <em>dreamer.</em></h1><p class="sub">Your wardrobe called. It has a few new ideas for you.</p>
+ <div class="hero">
+  <div class="hero-main"><div class="hero-stamp">THE DAILY LITTLE REMINDER · NO. 001</div><h2>Wear what you have.<br>Make it feel new.</h2><p>Mix old favorites, discover forgotten pieces, and make a little magic with your wardrobe.</p><div class="hero-art"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M47 15 Q60 27 73 15 L83 30 100 47 87 61 77 51 88 127 Q60 138 32 127 L43 51 33 61 20 47 37 30Z" fill="#d7a8bd" stroke="#76627f" stroke-width="2.5" stroke-linejoin="round"/><path d="M47 18 Q60 31 73 18 M60 34v92 M43 78q17 8 34 0" fill="none" stroke="#fff8f2" stroke-width="2.5"/><path d="M60 4l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fff4cc"/></svg></div></div>
+  <div class="hero-side"><div class="tiny">A NOTE FROM CLOSETTE</div><strong>Less buying,<br>more styling.</strong><p>Your best outfit might already be hanging in your closet.</p><div class="flower">✿</div></div>
+ </div>
+ <div class="stats" id="homeStats"></div>
+ <div class="section-head"><h3>Your latest little looks</h3><button class="text-link" data-go="saved">SEE ALL LOOKS ↗</button></div>
+ <div class="outfit-strip" id="homeLooks"></div>
+ <div class="section-head"><h3>Recently added</h3><button class="text-link" data-go="wardrobe">OPEN WARDROBE ↗</button></div>
+ <div class="grid-items" id="homeRecent"></div>
+</section>
+<section class="page" id="wardrobe">
+ <div class="eyebrow">A home for all your clothes</div><h1>My <em>wardrobe.</em></h1><p class="sub">Every piece has a story. Let's give them more chances to shine.</p>
+ <div class="toolbar"><input class="field search" id="wardrobeSearch" placeholder="Find a little something..."><select class="field" id="categoryFilter"><option value="all">All categories</option><option>Tops</option><option>Bottoms</option><option>Dresses</option><option>Outerwear</option><option>Shoes</option><option>Bags</option><option>Accessories</option></select><button class="btn" id="addClothesBtn">＋ Add a piece</button></div>
+ <div class="grid-items" id="wardrobeGrid"></div>
+</section>
+<section class="page" id="mix">
+ <div class="eyebrow">A tiny styling studio</div><h1>Mix & <em>match.</em></h1><p class="sub">Pick your pieces and see where the outfit takes you.</p>
+ <div class="stylist-studio">
+  <div class="stylist-copy"><span class="stylist-kicker">✦ YOUR LITTLE PERSONAL STYLIST ✦</span><h2>Let’s make you a <i>look.</i></h2><p>Tell Closette the mood and let it play stylist with pieces already in your wardrobe.</p></div>
+  <div class="stylist-controls"><select class="field" id="styleMood" aria-label="Choose outfit mood"><option value="surprise">Surprise me</option><option value="soft">Soft & dreamy</option><option value="colorful">Color story</option><option value="classic">Chic & classic</option><option value="playful">Playful mix</option></select><button class="btn style-button" id="styleMe" type="button">✧ Style me!</button><button class="btn outline" id="styleAgain" type="button">↻ Another look</button></div>
+  <div class="stylist-result" id="stylistResult"><span class="result-star">✧</span><div><b>Your stylist is waiting...</b><small>Tap “Style me!” and I’ll put together a look from your closet.</small></div></div>
+</div>
+<div class="two-col">
+  <div class="panel"><h3>Choose your pieces ✧</h3><input class="field search" id="mixSearch" placeholder="Search your wardrobe..." style="width:100%;margin-bottom:12px"><div class="grid-items" id="mixGrid"></div></div>
+  <div class="panel"><h3>Your little masterpiece</h3><div class="preview-box"><div><div class="preview-emojis" id="mixPreview"><span class="little-sparkle">✧</span></div><p id="mixHint">Choose a few pieces to start styling.</p></div></div><div class="picked-list" id="pickedList"></div><input class="field" id="outfitName" placeholder="Give this look a name..." style="width:100%;margin:4px 0 10px"><button class="btn" id="saveOutfit" style="width:100%">♡ Save this look</button></div>
+ </div>
+</section>
+<section class="page" id="saved">
+ <div class="eyebrow">Your personal lookbook</div><h1>Saved <em>looks.</em></h1><p class="sub">Little outfit ideas worth keeping close.</p><div class="grid-items" id="savedGrid"></div>
+</section>
+<section class="page" id="planner">
+ <div class="eyebrow">A date with your wardrobe</div><h1>Outfit <em>diary.</em></h1><p class="sub">Plan a look ahead, so getting dressed feels like the easiest part.</p>
+ <div class="panel" style="margin-bottom:16px"><h3>Plan a future look ✧</h3><div class="form-row"><input class="field" type="date" id="planDate"><select class="field" id="planOutfit"><option value="">Choose a saved look</option></select><input class="field" id="planActivity" placeholder="What's the occasion?"></div><button class="btn" id="addPlan">＋ Add to my diary</button></div>
+ <div class="section-head"><h3>Coming up</h3><span class="eyebrow" id="planCount"></span></div><div class="plan-list" id="planList"></div>
+</section>
+<section class="page" id="stats">
+ <div class="eyebrow">A little look at your style habits</div><h1>My <em>statistics.</em></h1><p class="sub">Your wardrobe is getting more love, one outfit at a time.</p>
+ <div class="stats" id="statsCards"></div><div class="panel"><h3>Most-loved pieces ♡</h3><div id="wearBars"></div></div>
+</section>
+</main>
+</div>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h3>Add a new piece ✿</h3><button class="close" id="closeModal">×</button></div>
+ <form id="clothesForm">
+  <div class="form-row"><input class="field" id="itemName" placeholder="What is it called?" required></div>
+  <div class="form-row"><select class="field" id="itemCategory" required><option value="">Choose category</option><option>Tops</option><option>Bottoms</option><option>Dresses</option><option>Outerwear</option><option>Shoes</option><option>Bags</option><option>Accessories</option></select><select class="field" id="itemColor"><option value="">Main color</option><option>White</option><option>Ivory</option><option>Black</option><option>Blue</option><option>Powder Blue</option><option>Pink</option><option>Rose</option><option>Green</option><option>Sage</option><option>Mint</option><option>Brown</option><option>Chocolate</option><option>Grey</option><option>Purple</option><option>Lilac</option><option>Yellow</option><option>Butter</option><option>Red</option><option>Cherry</option><option>Orange</option><option>Peach</option><option>Beige</option><option>Other</option></select></div>
+  <div class="form-row"><select class="field" id="itemStyle"><option value="">Illustration style (auto)</option><option value="blouse">Blouse</option><option value="tee">T-shirt</option><option value="knit">Knitwear</option><option value="jeans">Jeans</option><option value="skirt">Skirt</option><option value="trousers">Trousers</option><option value="shorts">Shorts</option><option value="midi">Midi dress</option><option value="mini">Mini dress</option><option value="cardigan">Cardigan</option><option value="coat">Coat</option><option value="blazer">Blazer</option><option value="sneakers">Sneakers</option><option value="flats">Flats</option><option value="boots">Boots</option><option value="bag">Handbag</option><option value="scarf">Scarf</option><option value="hat">Hat</option></select></div>
+  <div class="form-row"><input class="field" id="itemPhoto" type="file" accept="image/*"></div>
+  <p style="font-size:10px;color:var(--muted);margin:0 0 13px">Choose an illustration style or let Closette pick one. You can also upload your own photo · max 1.2 MB.</p>
+  <button class="btn" type="submit" style="width:100%">Add to my wardrobe ♡</button>
+ </form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const seed=[
+{id:'s1',name:'Sunday knit',category:'Tops',color:'Cream',style:'knit',photo:'',wear:3},
+{id:'s2',name:'Blue day jeans',category:'Bottoms',color:'Blue',style:'jeans',photo:'',wear:5},
+{id:'s3',name:'Little white dress',category:'Dresses',color:'White',style:'midi',photo:'',wear:1},
+{id:'s4',name:'Cloud cardigan',category:'Outerwear',color:'Pink',style:'cardigan',photo:'',wear:2},
+{id:'s5',name:'Everyday sneakers',category:'Shoes',color:'White',style:'sneakers',photo:'',wear:4},
+{id:'s6',name:'Tiny ribbon bag',category:'Accessories',color:'Brown',style:'bag',photo:'',wear:2}
+,
+{id:'s7',name:'Petal collar blouse',category:'Tops',color:'Rose',style:'blouse',wear:1},
+{id:'s8',name:'Strawberry tee',category:'Tops',color:'Cherry',style:'tee',wear:2},
+{id:'s9',name:'Pistachio knit vest',category:'Tops',color:'Sage',style:'knit',wear:0},
+{id:'s10',name:'Ribbon tank',category:'Tops',color:'Lilac',style:'tank',wear:1},
+{id:'s11',name:'Cloud pleated skirt',category:'Bottoms',color:'Powder Blue',style:'skirt',wear:2},
+{id:'s12',name:'Chocolate trousers',category:'Bottoms',color:'Chocolate',style:'trousers',wear:3},
+{id:'s13',name:'Sunday denim shorts',category:'Bottoms',color:'Blue',style:'shorts',wear:1},
+{id:'s14',name:'Cherry picnic dress',category:'Dresses',color:'Cherry',style:'midi',wear:2},
+{id:'s15',name:'Lilac puff dress',category:'Dresses',color:'Lilac',style:'mini',wear:0},
+{id:'s16',name:'Buttercream blazer',category:'Outerwear',color:'Butter',style:'blazer',wear:1},
+{id:'s17',name:'Sage storybook coat',category:'Outerwear',color:'Sage',style:'coat',wear:0},
+{id:'s18',name:'Pink ballet flats',category:'Shoes',color:'Pink',style:'flats',wear:3},
+{id:'s19',name:'Mary Jane shoes',category:'Shoes',color:'Cherry',style:'flats',wear:2},
+{id:'s20',name:'Little ankle boots',category:'Shoes',color:'Chocolate',style:'boots',wear:1},
+{id:'s21',name:'Periwinkle tote',category:'Bags',color:'Blue',style:'bag',wear:2},
+{id:'s22',name:'Rose heart purse',category:'Bags',color:'Rose',style:'bag',wear:1},
+{id:'s23',name:'Silk garden scarf',category:'Accessories',color:'Peach',style:'scarf',wear:1},
+{id:'s24',name:'Sunday beret',category:'Accessories',color:'Cherry',style:'hat',wear:0},
+{id:'s25',name:'Pearl hair bow',category:'Accessories',color:'Ivory',style:'bow',wear:4},
+{id:'s26',name:'Butter yellow cardigan',category:'Outerwear',color:'Butter',style:'cardigan',wear:2},
+{id:'s27',name:'Bluebell blouse',category:'Tops',color:'Powder Blue',style:'blouse',wear:0},
+{id:'s28',name:'Garden party skirt',category:'Bottoms',color:'Mint',style:'skirt',wear:1},
+{id:'s29',name:'Peachy day dress',category:'Dresses',color:'Peach',style:'midi',wear:1},
+{id:'s30',name:'Little cherry bag',category:'Bags',color:'Cherry',style:'bag',wear:0}
+];
+function load(key,old,fallback){try{return JSON.parse(localStorage.getItem(key)??localStorage.getItem(old))??fallback}catch{return fallback}}
+let clothes=load('closette_clothes','rewear_clothes',seed),outfits=load('closette_outfits','rewear_outfits',[]),plans=load('closette_plans','rewear_plans',[]),selected=[];
+clothes=[...seed.filter(base=>!clothes.some(saved=>saved.id===base.id)),...clothes];
+function persist(){localStorage.setItem('closette_clothes',JSON.stringify(clothes));localStorage.setItem('closette_outfits',JSON.stringify(outfits));localStorage.setItem('closette_plans',JSON.stringify(plans))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function go(page){$$('.page').forEach(p=>p.classList.toggle('active',p.id===page));$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));render()}
+$$('.nav').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
+$$('[data-go]').forEach(n=>n.addEventListener('click',()=>go(n.dataset.go)));
+
+function artBg(i){return ['#e9e4f7','#dceaf7','#f8e4dc','#e2eee2','#f5e9c8','#f0dce9','#d9e9e8'][i%7]}
+
+const garmentPalette={
+ Cream:'#eadfc9',White:'#fffaf0',Ivory:'#fff4df',Black:'#51485d',Blue:'#86aee0',
+ 'Powder Blue':'#a9c9f2',Pink:'#e9a9c7',Rose:'#d98eae',Green:'#9ebda5',Sage:'#9ebc9d',
+ Mint:'#8ecfc0',Brown:'#a77f68',Chocolate:'#795b54',Grey:'#aaa8b7',Purple:'#a99acb',
+ Lilac:'#b8a3e0',Yellow:'#e8cb78',Butter:'#f0d47b',Red:'#c77d83',Cherry:'#c95f79',
+ Orange:'#e99b70',Peach:'#f0b59e',Beige:'#cbb99d'
+};
+const accentPalette=['#fff8ed','#f8e7ef','#f5edc8','#dcecf5','#e8e0f5'];
+function garmentSVG(item,i=0){
+ const cat=(item.category||'Tops').toLowerCase(), style=(item.style||'').toLowerCase();
+ const fill=garmentPalette[item.color]||['#dba9b9','#a8b9d7','#b6c9b0','#d6bd8f','#b9a6d2'][i%5];
+ const stroke='#5b536c', accent=accentPalette[(i+(item.id||'').length)%accentPalette.length];
+ const common=`fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"`;
+ let shape='';
+ const bow=`<path d="M50 34q-13-14-19-4 0 11 19 9 19 2 19-9-6-10-19 4m0 0v8" fill="${accent}" stroke="${stroke}" stroke-width="1.5"/>`;
+ const seams=`<path d="M50 38v65" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`;
+ if(style==='bag'||cat.includes('bag')||cat.includes('access')&&!['scarf','hat','bow'].includes(style)){
+   shape=`<path ${common} d="M29 48q0-8 9-8h24q9 0 9 8l5 54q0 7-8 7H32q-8 0-8-7Z"/><path d="M38 43q0-24 12-24t12 24" fill="none" stroke="${stroke}" stroke-width="4"/><path d="M26 65h48" stroke="${accent}" stroke-width="3"/><path d="M50 72q-10-10-13-2 0 8 13 14 13-6 13-14-3-8-13 2Z" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>`;
+ } else if(style==='scarf'){
+   shape=`<path ${common} d="M25 23q25 10 50 0l-9 79-17-10-17 10Z"/><path d="M28 34q22 8 44 0M36 48l-5 42m34-42 5 42" stroke="${accent}" stroke-width="2" fill="none"/><path d="M30 102l-5 8m10-8-2 9m35-9 2 9m3-9 5 8" stroke="${stroke}" stroke-width="1.5"/>`;
+ } else if(style==='hat'){
+   shape=`<path ${common} d="M24 73q26-13 52 0l8 10q-34 13-68 0Z"/><path ${common} d="M34 72q0-39 16-43 16 4 16 43Z"/><path d="M34 63q16 7 32 0" stroke="${accent}" stroke-width="4" fill="none"/>${bow}`;
+ } else if(style==='bow'){
+   shape=`<path ${common} d="M49 58Q17 18 17 48q0 23 32 17L35 96l15-11 15 11-14-31q32 6 32-17 0-30-34 10Z"/><circle cx="50" cy="60" r="8" fill="${accent}" stroke="${stroke}" stroke-width="2"/>`;
+ } else if(style==='jeans'||style==='trousers'||style==='shorts'||cat.includes('bottom')){
+   if(style==='skirt') shape=`<path ${common} d="M35 27h30l13 78q-28 12-56 0Z"/><path d="M35 43h30M39 49l-6 49m14-49-2 52m13-52 6 49" stroke="${accent}" stroke-width="2" fill="none"/>`;
+   else if(style==='shorts') shape=`<path ${common} d="M32 26q18 6 36 0l5 63q-13 9-23-3l-5-24-5 24q-10 12-23 3Z"/><path d="M32 42h36M50 30v31" stroke="${accent}" stroke-width="2" fill="none"/>`;
+   else shape=`<path ${common} d="M32 25q18 6 36 0l6 83q-12 6-22-1l-2-50-2 50q-10 7-22 1Z"/><path d="M32 41h36M50 30v30m-15-5h10m8 0h10" stroke="${accent}" stroke-width="2" fill="none"/>`;
+ } else if(style==='midi'||style==='mini'||cat.includes('dress')){
+   const hem=style==='mini'?86:108;
+   shape=`<path ${common} d="M39 23q11 9 22 0l9 16 8 8-11 9-5-8 10 ${hem-48}q-22 10-44 0l10-${hem-48} -5 8-11-9 8-8Z"/><path d="M39 27q11 12 22 0M50 39v${hem-42}M35 77q15 7 30 0" fill="none" stroke="${accent}" stroke-width="2.5"/>${bow}<path d="M43 95l-3 8m17-8 3 8" stroke="${stroke}" stroke-width="1.2"/>`;
+ } else if(style==='sneakers'||style==='flats'||style==='boots'||cat.includes('shoe')){
+   if(style==='boots') shape=`<path ${common} d="M35 20h25l2 48q3 10 17 17 8 5 5 16-2 7-11 7H25q-8-4-3-13l13-15Z"/><path d="M36 39h25M35 52h26m-25 9h26" stroke="${accent}" stroke-width="3"/>`;
+   else if(style==='flats') shape=`<path ${common} d="M27 67q15 0 22-18 7 17 22 20 13 5 12 18-1 13-15 14H26q-13-3-8-17Z"/><path d="M48 58q8 9 17 12" stroke="${accent}" stroke-width="3" fill="none"/>${bow}`;
+   else shape=`<path ${common} d="M22 77q17 0 23-26l13 8q4 17 19 22 11 5 8 17-2 8-13 8H27q-12-2-10-14Z"/><path d="M44 65l10 9m-14-2 11 9m-16-2 10 8M24 92h57" fill="none" stroke="${accent}" stroke-width="2.5"/>`;
+ } else if(style==='coat'||style==='blazer'||style==='cardigan'||cat.includes('outer')){
+   shape=`<path ${common} d="M39 22l11 9 11-9 16 13-9 20-7-6 5 57H34l5-57-7 6-9-20Z"/><path d="M39 24l11 19 11-19M50 43v62" stroke="${accent}" stroke-width="2.4" fill="none"/>`;
+   if(style==='blazer'||style==='coat') shape+=`<path d="M39 25l11 18 11-18-5 32H44Z" fill="${accent}" stroke="${stroke}" stroke-width="1.5"/>`;
+   shape+=`<circle cx="57" cy="62" r="1.8" fill="${stroke}"/><circle cx="57" cy="75" r="1.8" fill="${stroke}"/>`;
+ } else {
+   // Tops: distinct blouse, knit, tee and tank silhouettes.
+   if(style==='tee') shape=`<path ${common} d="M38 25l12 7 12-7 17 13-10 17-8-6 4 54H35l4-54-8 6-10-17Z"/><path d="M38 25q12 13 24 0" stroke="${accent}" stroke-width="3" fill="none"/>`;
+   else if(style==='tank') shape=`<path ${common} d="M39 20h8l3 13 3-13h8l8 18-7 8-4-6 5 65H37l5-65-4 6-7-8Z"/><path d="M42 23q8 12 16 0" stroke="${accent}" stroke-width="2.5" fill="none"/>${bow}`;
+   else if(style==='knit') shape=`<path ${common} d="M39 24l11 7 11-7 16 13-9 17-8-6 4 55H36l4-55-8 6-9-17Z"/><path d="M39 25q11 11 22 0M50 40v61m-11-42h22m-22 14h22m-22 14h22" stroke="${accent}" stroke-width="2" fill="none"/>`;
+   else shape=`<path ${common} d="M39 23l11 8 11-8 16 13-9 17-8-6 4 55H36l4-55-8 6-9-17Z"/><path d="M39 24q11 14 22 0M50 39v64" stroke="${accent}" stroke-width="2" fill="none"/>${bow}<path d="M37 70h26" stroke="${accent}" stroke-width="2"/>`;
+ }
+ return `<svg class="garment-art" viewBox="0 0 100 125" role="img" aria-label="${esc(item.name||item.category||'Clothing illustration')}"><ellipse cx="50" cy="115" rx="29" ry="4" fill="#746b8b" opacity=".12"/><path d="M50 4l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fff" opacity=".85"/>${shape}</svg>`;
+}
+function itemVisual(item,i){return item.photo?`<img src="${item.photo}" alt="${esc(item.name)}">`:garmentSVG(item,i)}
+function outfitArt(pieces,i){return `<div class="outfit-art" style="background:${artBg(i)}">${pieces.length?pieces.slice(0,4).map((p,j)=>garmentSVG(p,j)).join(''):`<span class="little-sparkle">✧</span>`}</div>`}
+function itemCard(item,i,selectable=false){return `<article class="clothing-card"><div class="clothing-photo" style="background:${artBg(i)}">${itemVisual(item,i)}</div><h4>${esc(item.name)}</h4><small>${esc(item.category)} · ${esc(item.color||'no color')}</small><div class="card-actions">${selectable?`<button class="mini-btn ${selected.includes(item.id)?'selected':''}" data-pick="${item.id}">${selected.includes(item.id)?'✓ Picked':'+ Pick'}</button>`:`<span style="font:10px 'DM Sans';color:#92988f">WORN ${item.wear||0}×</span><button class="mini-btn" data-delete-item="${item.id}">Remove</button>`}</div></article>`}
+function outfitCard(o,i){let pieces=(o.items||[]).map(id=>clothes.find(c=>c.id===id)).filter(Boolean);return `<article class="look-card">${outfitArt(pieces,i+2)}<h4>${esc(o.name)}</h4><p>${pieces.length} pieces · ${o.worn||0} wears</p><div class="card-actions"><button class="mini-btn" data-wear="${o.id}">✓ Wore it</button><button class="mini-btn" data-delete-outfit="${o.id}">Remove</button></div></article>`}
+function statsHTML(){let totalWear=clothes.reduce((a,c)=>a+(c.wear||0),0);return `<div class="stat"><span class="s-icon">♧</span><b>${clothes.length}</b><small>Wardrobe pieces</small></div><div class="stat"><span class="s-icon">♡</span><b>${outfits.length}</b><small>Saved looks</small></div><div class="stat"><span class="s-icon">✧</span><b>${totalWear}</b><small>Times worn</small></div><div class="stat"><span class="s-icon">▦</span><b>${plans.length}</b><small>Planned outfits</small></div>`}
+function renderHome(){$('#homeStats').innerHTML=statsHTML();$('#homeLooks').innerHTML=outfits.length?outfits.slice(-3).reverse().map((o,i)=>{let pieces=(o.items||[]).map(id=>clothes.find(c=>c.id===id)).filter(Boolean);return `<article class="look-card">${outfitArt(pieces,i+1)}<h4>${esc(o.name)}</h4><p>${pieces.length} pieces · ${o.worn||0} wears</p></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Your first saved look is waiting to happen. ✿</div>';$('#homeRecent').innerHTML=clothes.length?clothes.slice(-3).reverse().map(itemCard).join(''):'<div class="empty">Your wardrobe is ready for its first piece.</div>'}
+function renderWardrobe(){let q=$('#wardrobeSearch').value.toLowerCase(),cat=$('#categoryFilter').value;let arr=clothes.filter(c=>(c.name+' '+c.color+' '+c.category).toLowerCase().includes(q)&&(cat==='all'||c.category===cat));$('#wardrobeGrid').innerHTML=arr.length?arr.map(itemCard).join(''):'<div class="empty" style="grid-column:1/-1"><span>✧</span>No pieces found. Try another search or add something new.</div>'}
+
+function pickOne(list){return list.length?list[Math.floor(Math.random()*list.length)]:null}
+function styleScore(items,mood){
+ const colors=items.map(x=>(x.color||'').toLowerCase());
+ const warm=['pink','rose','cherry','red','peach','orange','butter','yellow','brown','chocolate'];
+ const cool=['blue','powder blue','periwinkle','lilac','purple','mint','sage','green','teal'];
+ let score=Math.random()*2;
+ const warmCount=colors.filter(c=>warm.includes(c)).length,coolCount=colors.filter(c=>cool.includes(c)).length;
+ if(mood==='soft'){if(items.some(x=>['Ivory','White','Pink','Rose','Lilac','Powder Blue','Sage','Mint','Peach'].includes(x.color)))score+=4;if(items.some(x=>['Cherry','Red','Black'].includes(x.color)))score-=2}
+ if(mood==='colorful'){score+=Math.min(4,new Set(colors).size)*1.2;if(items.some(x=>['Cherry','Butter','Peach','Lilac','Mint','Blue','Pink'].includes(x.color)))score+=2}
+ if(mood==='classic'){if(items.some(x=>['White','Ivory','Black','Beige','Brown','Chocolate','Blue'].includes(x.color)))score+=3;if(new Set(colors).size<=3)score+=2}
+ if(mood==='playful'){score+=new Set(colors).size*1.5;if(items.some(x=>['Cherry','Butter','Lilac','Pink','Mint','Orange'].includes(x.color)))score+=2}
+ if(warmCount&&coolCount)score+=1;
+ return score;
+}
+function generateStyledLook(){
+ if(!clothes.length){$('#stylistResult').innerHTML='<span class="result-star">♡</span><div><b>Your wardrobe is waiting!</b><small>Add a few pieces first, then I can style them for you.</small></div>';return}
+ const get=cat=>clothes.filter(c=>(c.category||'').toLowerCase()===cat);
+ const tops=get('tops'),bottoms=get('bottoms'),dresses=get('dresses'),shoes=get('shoes'),outer=get('outerwear'),bags=get('bags'),access=get('accessories');
+ const mood=$('#styleMood').value;
+ let best=[],bestScore=-Infinity;
+ for(let attempt=0;attempt<35;attempt++){
+   let candidate=[];
+   const onePiece=dresses.length&&Math.random()<.42;
+   if(onePiece)candidate.push(pickOne(dresses));
+   else {if(tops.length)candidate.push(pickOne(tops));if(bottoms.length)candidate.push(pickOne(bottoms))}
+   if(outer.length&&Math.random()<.52)candidate.push(pickOne(outer));
+   if(shoes.length&&Math.random()<.88)candidate.push(pickOne(shoes));
+   if(bags.length&&Math.random()<.58)candidate.push(pickOne(bags));
+   if(access.length&&Math.random()<.42)candidate.push(pickOne(access));
+   candidate=candidate.filter(Boolean);
+   if(candidate.length>best.length||styleScore(candidate,mood)>bestScore){best=candidate;bestScore=styleScore(candidate,mood)}
+ }
+ if(!best.length)best=[pickOne(clothes)];
+ selected=[...new Set(best.map(x=>x.id))];
+ const moodLabels={surprise:'A little closet magic',soft:'Soft daydream',colorful:'Color story crush',classic:'Effortlessly chic',playful:'Playdate with color'};
+ const titles=['The Sunday Daydream','A Little Main Character Moment','Petals & Pretty Things','The Cloud Nine Look','A Sweet Little Detour','The Gallery Girl','Somewhere in Spring','The Sugarplum Edit'];
+ const name=pickOne(titles);
+ $('#outfitName').value=name;
+ $('#stylistResult').innerHTML=`<span class="result-star">✦</span><div><b>${moodLabels[mood]||moodLabels.surprise} — ${esc(name)}</b><small>${best.length} pieces picked from your wardrobe. You can swap anything below or save this look when it feels just right.</small></div>`;
+ renderMix();
+}
+function renderMix(){let q=$('#mixSearch').value.toLowerCase();let arr=clothes.filter(c=>c.name.toLowerCase().includes(q));$('#mixGrid').innerHTML=arr.map((c,i)=>itemCard(c,i,true)).join('')||'<div class="empty">Add clothes to start styling.</div>';let picked=selected.map(id=>clothes.find(c=>c.id===id)).filter(Boolean);$('#mixPreview').innerHTML=picked.length?picked.slice(0,5).map((c,i)=>garmentSVG(c,i)).join(''):'<span class="little-sparkle">✧</span>';$('#mixHint').textContent=picked.length?`${picked.length} pieces, styled into one little look.`:'Choose pieces yourself or let your little stylist surprise you.';$('#pickedList').innerHTML=picked.map(c=>`<span class="picked">${esc(c.name)}</span>`).join('')}
+function renderSaved(){$('#savedGrid').innerHTML=outfits.length?outfits.slice().reverse().map((o,i)=>outfitCard(o,i)).join(''):'<div class="empty" style="grid-column:1/-1"><span>♡</span>No saved looks just yet. Visit Mix & Match to create your first one.</div>'}
+function renderPlanner(){$('#planOutfit').innerHTML='<option value="">Choose a saved look</option>'+outfits.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');let sorted=plans.slice().sort((a,b)=>a.date.localeCompare(b.date));$('#planCount').textContent=`${plans.length} PLANNED`;$('#planList').innerHTML=sorted.length?sorted.map(p=>{let d=new Date(p.date+'T12:00:00');let o=outfits.find(x=>x.id===p.outfitId);return `<div class="plan-row"><div class="plan-date"><b>${d.getDate()}</b><small>${d.toLocaleString('en',{month:'short'}).toUpperCase()}</small></div><div class="plan-info"><b>${esc(o?.name||'Saved look unavailable')}</b><small>${esc(p.activity||'Just because') } · ${d.toLocaleDateString('en',{weekday:'long'})}</small></div><button class="mini-btn" data-delete-plan="${p.id}">Remove</button></div>`}).join(''):'<div class="empty"><span>✿</span>Your diary is open. Plan a look for a day worth dressing up for.</div>'}
+function renderStats(){$('#statsCards').innerHTML=statsHTML();let max=Math.max(1,...clothes.map(c=>c.wear||0));$('#wearBars').innerHTML=clothes.length?clothes.slice().sort((a,b)=>(b.wear||0)-(a.wear||0)).slice(0,7).map(c=>`<div class="bar-line"><span>${esc(c.name)}</span><div class="bar-wrap"><div class="bar" style="width:${(c.wear||0)/max*100}%"></div></div><b>${c.wear||0}</b></div>`).join(''):'<div class="empty">Add a few pieces to see your wardrobe stats.</div>'}
+function render(){renderHome();renderWardrobe();renderMix();renderSaved();renderPlanner();renderStats();persist()}
+$('#todayLabel').textContent=new Date().toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase();
+$('#wardrobeSearch').addEventListener('input',renderWardrobe);$('#categoryFilter').addEventListener('change',renderWardrobe);$('#mixSearch').addEventListener('input',renderMix);
+$('#addClothesBtn').onclick=()=>$('#modalBack').classList.add('show');$('#closeModal').onclick=()=>$('#modalBack').classList.remove('show');$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')$('#modalBack').classList.remove('show')});
+$('#clothesForm').addEventListener('submit',e=>{e.preventDefault();let file=$('#itemPhoto').files[0];if(file&&file.size>1.2*1024*1024){toast('That photo is a little too big (max 1.2 MB).');return}let add=photo=>{clothes.push({id:'c'+Date.now(),name:$('#itemName').value.trim(),category:$('#itemCategory').value,color:$('#itemColor').value,style:$('#itemStyle').value||'',photo,wear:0});e.target.reset();$('#itemStyle').value='';$('#modalBack').classList.remove('show');render();toast('A new piece joined your wardrobe ♡')};if(file){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add('')});
+document.addEventListener('click',e=>{let pick=e.target.closest('[data-pick]');if(pick){let id=pick.dataset.pick;selected=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];renderMix()}let del=e.target.closest('[data-delete-item]');if(del){let id=del.dataset.deleteItem;clothes=clothes.filter(c=>c.id!==id);selected=selected.filter(x=>x!==id);render();toast('Piece removed.')}let wear=e.target.closest('[data-wear]');if(wear){let o=outfits.find(x=>x.id===wear.dataset.wear);if(o){o.worn=(o.worn||0)+1;(o.items||[]).forEach(id=>{let c=clothes.find(x=>x.id===id);if(c)c.wear=(c.wear||0)+1});render();toast('Look worn with love ♡')}}let dout=e.target.closest('[data-delete-outfit]');if(dout){outfits=outfits.filter(o=>o.id!==dout.dataset.deleteOutfit);render();toast('Look removed.')}let dp=e.target.closest('[data-delete-plan]');if(dp){plans=plans.filter(p=>p.id!==dp.dataset.deletePlan);render();toast('Diary entry removed.')}});
+$('#styleMe').onclick=generateStyledLook;$('#styleAgain').onclick=generateStyledLook;
+$('#saveOutfit').onclick=()=>{if(!selected.length){toast('Pick at least one piece first ♡');return}let name=$('#outfitName').value.trim()||'A little something';outfits.push({id:'o'+Date.now(),name,items:[...selected],worn:0});selected=[];$('#outfitName').value='';render();toast('Your look is saved ✨');go('saved')};
+$('#addPlan').onclick=()=>{let date=$('#planDate').value,outfitId=$('#planOutfit').value;if(!date||!outfitId){toast('Choose a date and a saved look first.');return}plans.push({id:'p'+Date.now(),date,outfitId,activity:$('#planActivity').value.trim()});$('#planActivity').value='';render();toast('Added to your outfit diary ♡')};
+$('#planDate').min=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
