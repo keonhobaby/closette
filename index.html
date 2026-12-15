@@ -692,6 +692,19 @@ body{
 .panel{background-color:#fffefa}
 
 </style>
+
+<style id="closet-history-styles">
+.history-meta{font-size:10px;color:#9b849c;margin:8px 0 10px;font-family:'Nunito Sans',sans-serif;letter-spacing:.3px}
+#history .clothing-card{position:relative}
+#history .card-actions{flex-wrap:wrap}
+#history .mini-btn[data-purge-item]{color:#a17e88;border-color:#eadde3}
+/* Make the wardrobe archive action easy to spot without changing the card layout. */
+.mini-btn.archive-btn{background:#fff0f4;color:#8d536d;border:1px solid #e9bfd0;padding:8px 11px;font-weight:800;letter-spacing:.1px}
+.mini-btn.archive-btn:hover{background:#fbe2eb;border-color:#dba8bd}
+#archiveBack .modal{border:1px solid #e9dfe9;border-radius:5px 25px 5px 25px}
+#archiveBack .modal-head h3{font-family:'Fraunces',serif;font-weight:500;color:#5b5472}
+#archiveBack .field{padding:11px 12px}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -708,6 +721,7 @@ body{
  <div class="nav" data-page="saved"><span class="nav-icon">♡</span> Saved looks</div>
  <div class="nav" data-page="planner"><span class="nav-icon">▦</span> Outfit diary</div>
  <div class="nav" data-page="stats"><span class="nav-icon">✧</span> My statistics</div>
+ <div class="nav" data-page="history"><span class="nav-icon">♡</span> Closet history</div>
  <div class="side-note">“Style is a little story you get to tell every day.”</div>
 </aside>
 <main>
@@ -752,6 +766,10 @@ body{
  <div class="eyebrow">A little look at your style habits</div><h1>My <em>statistics.</em></h1><p class="sub">Your wardrobe is getting more love, one outfit at a time.</p>
  <div class="stats" id="statsCards"></div><div class="panel"><h3>Most-loved pieces ♡</h3><div id="wearBars"></div></div>
 </section>
+<section class="page" id="history">
+ <div class="eyebrow">A little archive of past favorites</div><h1>Closet <em>history.</em></h1><p class="sub">Pieces that have found a new home, with their little stories kept safe.</p>
+ <div class="section-head"><h3>No longer in your wardrobe</h3><span class="eyebrow" id="historyCount"></span></div><div class="grid-items" id="historyGrid"></div>
+</section>
 </main>
 </div>
 </div>
@@ -764,6 +782,12 @@ body{
   <p style="font-size:10px;color:var(--muted);margin:0 0 13px">Choose an illustration style or let Closette pick one. You can also upload your own photo · max 1.2 MB.</p>
   <button class="btn" type="submit" style="width:100%">Add to my wardrobe ♡</button>
  </form></div></div>
+<div class="modal-back" id="archiveBack"><div class="modal"><div class="modal-head"><h3>Give this piece a new chapter ♡</h3><button class="close" id="closeArchive">×</button></div>
+ <p style="font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 14px">This piece will leave your active wardrobe and move to Closet History. You can restore it anytime.</p>
+ <label for="archiveReason" style="display:block;font-size:11px;color:var(--muted);margin-bottom:7px">What happened to this piece?</label>
+ <select class="field" id="archiveReason" style="width:100%;margin-bottom:14px"><option value="Sold">Sold / preloved</option><option value="Given away">Given away</option><option value="Removed">Removed for another reason</option></select>
+ <button class="btn" id="confirmArchive" type="button" style="width:100%">Move to Closet History ♡</button>
+ </div></div>
 <div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -801,9 +825,9 @@ const seed=[
 {id:'s30',name:'Little cherry bag',category:'Bags',color:'Cherry',style:'bag',wear:0}
 ];
 function load(key,old,fallback){try{return JSON.parse(localStorage.getItem(key)??localStorage.getItem(old))??fallback}catch{return fallback}}
-let clothes=load('closette_clothes','rewear_clothes',seed),outfits=load('closette_outfits','rewear_outfits',[]),plans=load('closette_plans','rewear_plans',[]),selected=[];
-clothes=[...seed.filter(base=>!clothes.some(saved=>saved.id===base.id)),...clothes];
-function persist(){localStorage.setItem('closette_clothes',JSON.stringify(clothes));localStorage.setItem('closette_outfits',JSON.stringify(outfits));localStorage.setItem('closette_plans',JSON.stringify(plans))}
+let clothes=load('closette_clothes','rewear_clothes',seed),outfits=load('closette_outfits','rewear_outfits',[]),plans=load('closette_plans','rewear_plans',[]),closetHistory=load('closette_history','rewear_history',[]),selected=[],pendingArchiveId=null;
+clothes=[...seed.filter(base=>!clothes.some(saved=>saved.id===base.id)&&!closetHistory.some(saved=>(saved.item||saved).id===base.id)),...clothes];
+function persist(){localStorage.setItem('closette_clothes',JSON.stringify(clothes));localStorage.setItem('closette_outfits',JSON.stringify(outfits));localStorage.setItem('closette_plans',JSON.stringify(plans));localStorage.setItem('closette_history',JSON.stringify(closetHistory))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function go(page){$$('.page').forEach(p=>p.classList.toggle('active',p.id===page));$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));render()}
@@ -862,11 +886,13 @@ function garmentSVG(item,i=0){
 }
 function itemVisual(item,i){return item.photo?`<img src="${item.photo}" alt="${esc(item.name)}">`:garmentSVG(item,i)}
 function outfitArt(pieces,i){return `<div class="outfit-art" style="background:${artBg(i)}">${pieces.length?pieces.slice(0,4).map((p,j)=>garmentSVG(p,j)).join(''):`<span class="little-sparkle">✧</span>`}</div>`}
-function itemCard(item,i,selectable=false){return `<article class="clothing-card"><div class="clothing-photo" style="background:${artBg(i)}">${itemVisual(item,i)}</div><h4>${esc(item.name)}</h4><small>${esc(item.category)} · ${esc(item.color||'no color')}</small><div class="card-actions">${selectable?`<button class="mini-btn ${selected.includes(item.id)?'selected':''}" data-pick="${item.id}">${selected.includes(item.id)?'✓ Picked':'+ Pick'}</button>`:`<span style="font:10px 'DM Sans';color:#92988f">WORN ${item.wear||0}×</span><button class="mini-btn" data-delete-item="${item.id}">Remove</button>`}</div></article>`}
+function itemCard(item,i,selectable=false){return `<article class="clothing-card"><div class="clothing-photo" style="background:${artBg(i)}">${itemVisual(item,i)}</div><h4>${esc(item.name)}</h4><small>${esc(item.category)} · ${esc(item.color||'no color')}</small><div class="card-actions">${selectable?`<button class="mini-btn ${selected.includes(item.id)?'selected':''}" data-pick="${item.id}">${selected.includes(item.id)?'✓ Picked':'+ Pick'}</button>`:`<span style="font:10px 'DM Sans';color:#92988f">WORN ${item.wear||0}×</span><button class="mini-btn archive-btn" data-archive-item="${item.id}">＋ Add to Closet History</button>`}</div></article>`}
 function outfitCard(o,i){let pieces=(o.items||[]).map(id=>clothes.find(c=>c.id===id)).filter(Boolean);return `<article class="look-card">${outfitArt(pieces,i+2)}<h4>${esc(o.name)}</h4><p>${pieces.length} pieces · ${o.worn||0} wears</p><div class="card-actions"><button class="mini-btn" data-wear="${o.id}">✓ Wore it</button><button class="mini-btn" data-delete-outfit="${o.id}">Remove</button></div></article>`}
 function statsHTML(){let totalWear=clothes.reduce((a,c)=>a+(c.wear||0),0);return `<div class="stat"><span class="s-icon">♧</span><b>${clothes.length}</b><small>Wardrobe pieces</small></div><div class="stat"><span class="s-icon">♡</span><b>${outfits.length}</b><small>Saved looks</small></div><div class="stat"><span class="s-icon">✧</span><b>${totalWear}</b><small>Times worn</small></div><div class="stat"><span class="s-icon">▦</span><b>${plans.length}</b><small>Planned outfits</small></div>`}
-function renderHome(){$('#homeStats').innerHTML=statsHTML();$('#homeLooks').innerHTML=outfits.length?outfits.slice(-3).reverse().map((o,i)=>{let pieces=(o.items||[]).map(id=>clothes.find(c=>c.id===id)).filter(Boolean);return `<article class="look-card">${outfitArt(pieces,i+1)}<h4>${esc(o.name)}</h4><p>${pieces.length} pieces · ${o.worn||0} wears</p></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Your first saved look is waiting to happen. ✿</div>';$('#homeRecent').innerHTML=clothes.length?clothes.slice(-3).reverse().map(itemCard).join(''):'<div class="empty">Your wardrobe is ready for its first piece.</div>'}
-function renderWardrobe(){let q=$('#wardrobeSearch').value.toLowerCase(),cat=$('#categoryFilter').value;let arr=clothes.filter(c=>(c.name+' '+c.color+' '+c.category).toLowerCase().includes(q)&&(cat==='all'||c.category===cat));$('#wardrobeGrid').innerHTML=arr.length?arr.map(itemCard).join(''):'<div class="empty" style="grid-column:1/-1"><span>✧</span>No pieces found. Try another search or add something new.</div>'}
+function renderHome(){$('#homeStats').innerHTML=statsHTML();$('#homeLooks').innerHTML=outfits.length?outfits.slice(-3).reverse().map((o,i)=>{let pieces=(o.items||[]).map(id=>clothes.find(c=>c.id===id)).filter(Boolean);return `<article class="look-card">${outfitArt(pieces,i+1)}<h4>${esc(o.name)}</h4><p>${pieces.length} pieces · ${o.worn||0} wears</p></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Your first saved look is waiting to happen. ✿</div>';$('#homeRecent').innerHTML=clothes.length?clothes.slice(-3).reverse().map((item,i)=>itemCard(item,i,false)).join(''):'<div class="empty">Your wardrobe is ready for its first piece.</div>'}
+function renderWardrobe(){let q=$('#wardrobeSearch').value.toLowerCase(),cat=$('#categoryFilter').value;let arr=clothes.filter(c=>(c.name+' '+c.color+' '+c.category).toLowerCase().includes(q)&&(cat==='all'||c.category===cat));$('#wardrobeGrid').innerHTML=arr.length?arr.map((item,i)=>itemCard(item,i,false)).join(''):'<div class="empty" style="grid-column:1/-1"><span>✧</span>No pieces found. Try another search or add something new.</div>'}
+function historyCard(entry,i){let item=entry.item||entry;let date=entry.movedAt?new Date(entry.movedAt).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}):'Previously';return `<article class="clothing-card"><div class="clothing-photo" style="background:${artBg(i)}">${itemVisual(item,i)}</div><h4>${esc(item.name)}</h4><small>${esc(item.category)} · ${esc(item.color||'no color')}</small><p class="history-meta">${esc(entry.reason||'Removed')} · ${date}</p><div class="card-actions"><button class="mini-btn" data-restore-item="${item.id}">↶ Restore to wardrobe</button></div></article>`}
+function renderHistory(){$('#historyCount').textContent=`${closetHistory.length} PIECES`;$('#historyGrid').innerHTML=closetHistory.length?closetHistory.slice().reverse().map(historyCard).join(''):'<div class="empty" style="grid-column:1/-1"><span>♡</span>Your Closet History is empty for now. Pieces you sell or give away will be kept here.</div>'}
 
 function pickOne(list){return list.length?list[Math.floor(Math.random()*list.length)]:null}
 function styleScore(items,mood){
@@ -913,12 +939,15 @@ function renderMix(){let q=$('#mixSearch').value.toLowerCase();let arr=clothes.f
 function renderSaved(){$('#savedGrid').innerHTML=outfits.length?outfits.slice().reverse().map((o,i)=>outfitCard(o,i)).join(''):'<div class="empty" style="grid-column:1/-1"><span>♡</span>No saved looks just yet. Visit Mix & Match to create your first one.</div>'}
 function renderPlanner(){$('#planOutfit').innerHTML='<option value="">Choose a saved look</option>'+outfits.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');let sorted=plans.slice().sort((a,b)=>a.date.localeCompare(b.date));$('#planCount').textContent=`${plans.length} PLANNED`;$('#planList').innerHTML=sorted.length?sorted.map(p=>{let d=new Date(p.date+'T12:00:00');let o=outfits.find(x=>x.id===p.outfitId);return `<div class="plan-row"><div class="plan-date"><b>${d.getDate()}</b><small>${d.toLocaleString('en',{month:'short'}).toUpperCase()}</small></div><div class="plan-info"><b>${esc(o?.name||'Saved look unavailable')}</b><small>${esc(p.activity||'Just because') } · ${d.toLocaleDateString('en',{weekday:'long'})}</small></div><button class="mini-btn" data-delete-plan="${p.id}">Remove</button></div>`}).join(''):'<div class="empty"><span>✿</span>Your diary is open. Plan a look for a day worth dressing up for.</div>'}
 function renderStats(){$('#statsCards').innerHTML=statsHTML();let max=Math.max(1,...clothes.map(c=>c.wear||0));$('#wearBars').innerHTML=clothes.length?clothes.slice().sort((a,b)=>(b.wear||0)-(a.wear||0)).slice(0,7).map(c=>`<div class="bar-line"><span>${esc(c.name)}</span><div class="bar-wrap"><div class="bar" style="width:${(c.wear||0)/max*100}%"></div></div><b>${c.wear||0}</b></div>`).join(''):'<div class="empty">Add a few pieces to see your wardrobe stats.</div>'}
-function render(){renderHome();renderWardrobe();renderMix();renderSaved();renderPlanner();renderStats();persist()}
+function render(){renderHome();renderWardrobe();renderMix();renderSaved();renderPlanner();renderStats();renderHistory();persist()}
 $('#todayLabel').textContent=new Date().toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase();
 $('#wardrobeSearch').addEventListener('input',renderWardrobe);$('#categoryFilter').addEventListener('change',renderWardrobe);$('#mixSearch').addEventListener('input',renderMix);
 $('#addClothesBtn').onclick=()=>$('#modalBack').classList.add('show');$('#closeModal').onclick=()=>$('#modalBack').classList.remove('show');$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')$('#modalBack').classList.remove('show')});
+function closeArchiveModal(){$('#archiveBack').classList.remove('show');pendingArchiveId=null}
+$('#closeArchive').onclick=closeArchiveModal;$('#archiveBack').addEventListener('click',e=>{if(e.target.id==='archiveBack')closeArchiveModal()});
+$('#confirmArchive').onclick=()=>{if(!pendingArchiveId)return;const item=clothes.find(c=>c.id===pendingArchiveId);if(!item){closeArchiveModal();return}closetHistory.push({item:{...item},reason:$('#archiveReason').value,movedAt:new Date().toISOString()});clothes=clothes.filter(c=>c.id!==pendingArchiveId);selected=selected.filter(id=>id!==pendingArchiveId);closeArchiveModal();render();toast('A little piece saved in Closet History ♡')};
 $('#clothesForm').addEventListener('submit',e=>{e.preventDefault();let file=$('#itemPhoto').files[0];if(file&&file.size>1.2*1024*1024){toast('That photo is a little too big (max 1.2 MB).');return}let add=photo=>{clothes.push({id:'c'+Date.now(),name:$('#itemName').value.trim(),category:$('#itemCategory').value,color:$('#itemColor').value,style:$('#itemStyle').value||'',photo,wear:0});e.target.reset();$('#itemStyle').value='';$('#modalBack').classList.remove('show');render();toast('A new piece joined your wardrobe ♡')};if(file){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add('')});
-document.addEventListener('click',e=>{let pick=e.target.closest('[data-pick]');if(pick){let id=pick.dataset.pick;selected=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];renderMix()}let del=e.target.closest('[data-delete-item]');if(del){let id=del.dataset.deleteItem;clothes=clothes.filter(c=>c.id!==id);selected=selected.filter(x=>x!==id);render();toast('Piece removed.')}let wear=e.target.closest('[data-wear]');if(wear){let o=outfits.find(x=>x.id===wear.dataset.wear);if(o){o.worn=(o.worn||0)+1;(o.items||[]).forEach(id=>{let c=clothes.find(x=>x.id===id);if(c)c.wear=(c.wear||0)+1});render();toast('Look worn with love ♡')}}let dout=e.target.closest('[data-delete-outfit]');if(dout){outfits=outfits.filter(o=>o.id!==dout.dataset.deleteOutfit);render();toast('Look removed.')}let dp=e.target.closest('[data-delete-plan]');if(dp){plans=plans.filter(p=>p.id!==dp.dataset.deletePlan);render();toast('Diary entry removed.')}});
+document.addEventListener('click',e=>{let pick=e.target.closest('[data-pick]');if(pick){let id=pick.dataset.pick;selected=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];renderMix()}let archive=e.target.closest('[data-archive-item]');if(archive){pendingArchiveId=archive.dataset.archiveItem;$('#archiveReason').value='Sold';$('#archiveBack').classList.add('show')}let restore=e.target.closest('[data-restore-item]');if(restore){let entry=closetHistory.find(x=>(x.item||x).id===restore.dataset.restoreItem);if(entry){let item=entry.item||entry;clothes.push({...item});closetHistory=closetHistory.filter(x=>(x.item||x).id!==restore.dataset.restoreItem);render();toast('Welcome back to your wardrobe ♡')}}let wear=e.target.closest('[data-wear]');if(wear){let o=outfits.find(x=>x.id===wear.dataset.wear);if(o){o.worn=(o.worn||0)+1;(o.items||[]).forEach(id=>{let c=clothes.find(x=>x.id===id);if(c)c.wear=(c.wear||0)+1});render();toast('Look worn with love ♡')}}let dout=e.target.closest('[data-delete-outfit]');if(dout){outfits=outfits.filter(o=>o.id!==dout.dataset.deleteOutfit);render();toast('Look removed.')}let dp=e.target.closest('[data-delete-plan]');if(dp){plans=plans.filter(p=>p.id!==dp.dataset.deletePlan);render();toast('Diary entry removed.')}});
 $('#styleMe').onclick=generateStyledLook;$('#styleAgain').onclick=generateStyledLook;
 $('#saveOutfit').onclick=()=>{if(!selected.length){toast('Pick at least one piece first ♡');return}let name=$('#outfitName').value.trim()||'A little something';outfits.push({id:'o'+Date.now(),name,items:[...selected],worn:0});selected=[];$('#outfitName').value='';render();toast('Your look is saved ✨');go('saved')};
 $('#addPlan').onclick=()=>{let date=$('#planDate').value,outfitId=$('#planOutfit').value;if(!date||!outfitId){toast('Choose a date and a saved look first.');return}plans.push({id:'p'+Date.now(),date,outfitId,activity:$('#planActivity').value.trim()});$('#planActivity').value='';render();toast('Added to your outfit diary ♡')};
